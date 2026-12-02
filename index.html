@@ -1,1336 +1,1333 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A Maré Está Subindo em Paranaguá?</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Configuração do Tailwind e Estilos Customizados -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        ocean: {
-                            900: '#0f172a',
-                            800: '#1e293b',
-                            600: '#0284c7',
-                            400: '#38bdf8',
-                        },
-                        mangrove: {
-                            500: '#10b981',
-                            700: '#047857',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102f3a">
+    <meta name="description" content="Projeto de pesquisa sobre marés extremas, chuvas, alagamentos e vulnerabilidade socioambiental em Paranaguá, Paraná.">
+    <title>A maré está subindo em Paranaguá? | Pesquisa de Pedro Toledo</title>
     <style>
-        /* Animações e Utilitários */
-        .fade-in {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        :root {
+            color-scheme: light;
+            --ink: #17343a;
+            --ink-soft: #496368;
+            --deep: #102f3a;
+            --deep-2: #174852;
+            --sea: #087e8b;
+            --sea-light: #75c4c1;
+            --foam: #e7f3ed;
+            --sand: #f5f0e5;
+            --paper: #fffdf8;
+            --coral: #e57a58;
+            --line: #dce7e1;
+            --shadow: 0 24px 70px rgba(16, 47, 58, .12);
+            --radius: 24px;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
-        .fade-in.visible {
-            opacity: 1;
-            transform: translateY(0);
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            line-height: 1.65;
+            overflow-x: hidden;
         }
-        .glass {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        a { color: var(--sea); text-underline-offset: .2em; }
+        a:hover { color: var(--deep-2); }
+        button, input { font: inherit; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, a:focus-visible, input:focus-visible {
+            outline: 3px solid #e57a58;
+            outline-offset: 3px;
         }
-        .wave-divider {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            overflow: hidden;
-            line-height: 0;
-        }
-        .wave-divider svg {
-            position: relative;
-            display: block;
-            width: calc(100% + 1.3px);
-            height: 150px;
-        }
-        .wave-divider .shape-fill {
-            fill: #f8fafc; /* bg-slate-50 */
-        }
-        .event-row {
-            transition: background-color 0.2s ease, transform 0.2s ease;
-        }
-        .event-row:hover {
-            background: #f1f5f9;
-            transform: translateX(4px);
-        }
-        .bar-tide, .bar-rain {
-            height: 10px;
-            border-radius: 999px;
-            transition: width 1s ease-out;
-        }
-        .bar-tide { background: linear-gradient(90deg, #38bdf8, #0284c7); }
-        .bar-rain { background: linear-gradient(90deg, #34d399, #047857); }
-        #scroll-progress {
+        .skip-link {
             position: fixed;
+            top: 8px;
+            left: 8px;
+            z-index: 100;
+            padding: 10px 14px;
+            color: white;
+            background: var(--deep);
+            border-radius: 8px;
+            transform: translateY(-160%);
+        }
+        .skip-link:focus { transform: translateY(0); }
+        #progress {
+            position: fixed;
+            z-index: 80;
             top: 0;
             left: 0;
-            z-index: 100;
             width: 100%;
             height: 4px;
-            transform-origin: left center;
+            background: linear-gradient(90deg, var(--sea-light), var(--coral));
             transform: scaleX(0);
-            background: linear-gradient(90deg, #38bdf8, #34d399);
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+            transform-origin: left;
         }
-        #navbar {
+        .site-header {
+            position: sticky;
+            z-index: 50;
             top: 4px;
-        }
-        .scroll-reveal {
-            will-change: transform, opacity;
-        }
-        @supports (animation-timeline: scroll()) {
-            #scroll-progress {
-                transform: none;
-                animation: page-progress linear;
-                animation-timeline: scroll(root block);
-            }
-            .scroll-reveal {
-                animation: scroll-reveal linear both;
-                animation-timeline: view();
-                animation-range: entry 5% cover 38%;
-            }
-            @keyframes page-progress {
-                from { transform: scaleX(0); }
-                to { transform: scaleX(1); }
-            }
-            @keyframes scroll-reveal {
-                from {
-                    opacity: 0;
-                    transform: translateY(70px) scale(0.96);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0) scale(1);
-                }
-            }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .fade-in,
-            .scroll-reveal {
-                opacity: 1 !important;
-                transform: none !important;
-            }
-            #scroll-progress {
-                display: none;
-            }
-        }
-        #linha-do-tempo {
-            height: 260vh;
-            background: #e2e8f0;
-        }
-        #linha-do-tempo .scrub-sticky {
-            position: sticky;
-            top: 64px;
-            height: calc(100vh - 64px);
-            min-height: 580px;
-            overflow: hidden;
-            background:
-                linear-gradient(180deg, #0f172a 0%, #0369a1 58%, #075985 58%, #082f49 100%);
-        }
-        .scrub-sky {
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 75% 18%, rgba(186, 230, 253, 0.45) 0 5%, transparent 6%),
-                linear-gradient(180deg, rgba(15, 23, 42, 0.15), transparent 70%);
-        }
-        .scrub-rain {
-            position: absolute;
-            inset: 0;
-            opacity: var(--rain-opacity, 0);
-            background-image: repeating-linear-gradient(105deg, transparent 0 18px, rgba(186, 230, 253, 0.75) 19px 20px);
-            background-size: 38px 38px;
-            transform: translateY(var(--rain-y, 0));
-        }
-        .scrub-city {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 19%;
-            height: 24%;
-            background:
-                linear-gradient(90deg,
-                    transparent 0 3%, #0f172a 3% 8%, transparent 8% 10%,
-                    #0f172a 10% 14%, transparent 14% 16%, #0f172a 16% 21%,
-                    transparent 21% 24%, #0f172a 24% 31%, transparent 31% 34%,
-                    #0f172a 34% 43%, transparent 43% 46%, #0f172a 46% 52%,
-                    transparent 52% 55%, #0f172a 55% 63%, transparent 63% 66%,
-                    #0f172a 66% 74%, transparent 74% 77%, #0f172a 77% 82%,
-                    transparent 82% 85%, #0f172a 85% 93%, transparent 93%);
-            clip-path: polygon(0 58%, 5% 58%, 5% 25%, 10% 25%, 10% 48%, 15% 48%, 15% 8%, 20% 8%, 20% 55%, 25% 55%, 25% 35%, 32% 35%, 32% 62%, 38% 62%, 38% 18%, 44% 18%, 44% 52%, 51% 52%, 51% 30%, 57% 30%, 57% 64%, 63% 64%, 63% 12%, 69% 12%, 69% 48%, 75% 48%, 75% 28%, 82% 28%, 82% 58%, 88% 58%, 88% 20%, 94% 20%, 94% 55%, 100% 55%, 100% 100%, 0 100%);
-        }
-        .scrub-water {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: var(--water-height, 24%);
-            background:
-                radial-gradient(ellipse at 20% 0, rgba(125, 211, 252, 0.7) 0 2%, transparent 3%),
-                linear-gradient(180deg, #38bdf8 0%, #0284c7 35%, #075985 100%);
-            transition: background-color 0.1s linear;
-            box-shadow: 0 -12px 30px rgba(186, 230, 253, 0.25);
-        }
-        .scrub-water::before {
-            content: "";
-            position: absolute;
-            left: -5%;
-            top: -18px;
-            width: 110%;
-            height: 36px;
-            border-radius: 50%;
-            background: rgba(224, 242, 254, 0.55);
-            filter: blur(2px);
-            transform: translateX(var(--wave-x, 0));
-        }
-        .scrub-metrics {
-            position: absolute;
-            z-index: 4;
-            top: 6%;
-            left: 5%;
-            right: 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-        }
-        .scrub-date,
-        .scrub-values {
             color: white;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 18px;
+            background: rgba(16, 47, 58, .96);
+            border-bottom: 1px solid rgba(255,255,255,.12);
+            backdrop-filter: blur(14px);
         }
-        .scrub-date {
-            padding: 14px 18px;
-        }
-        .scrub-values {
-            display: grid;
-            grid-template-columns: repeat(2, auto);
-            gap: 12px;
-            padding: 12px 16px;
-        }
-        .scrub-caption {
-            position: absolute;
-            z-index: 5;
-            left: 5%;
-            bottom: 7%;
-            max-width: 520px;
-            color: white;
-        }
-        .scrub-caption h3 {
-            font-size: clamp(1.8rem, 4vw, 3.8rem);
-            line-height: 1;
-            font-weight: 800;
-            margin: 8px 0 12px;
-            text-shadow: 0 4px 24px rgba(15, 23, 42, 0.45);
-        }
-        .scrub-caption p {
-            max-width: 460px;
-            color: #e2e8f0;
-        }
-        .scrub-track {
-            position: absolute;
-            z-index: 6;
-            right: 3%;
-            top: 26%;
-            bottom: 24%;
-            width: 3px;
-            background: rgba(255, 255, 255, 0.24);
-        }
-        .scrub-track-fill {
-            width: 100%;
-            height: var(--track-progress, 0%);
-            background: #38bdf8;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
-        }
-        @media (max-width: 640px) {
-            #linha-do-tempo {
-                height: 220vh;
-            }
-            #linha-do-tempo .scrub-sticky {
-                min-height: 500px;
-            }
-            .scrub-metrics {
-                top: 4%;
-            }
-            .scrub-values {
-                grid-template-columns: 1fr;
-                gap: 2px;
-            }
-            .scrub-track {
-                display: none;
-            }
-            .scrub-caption {
-                bottom: 5%;
-                max-width: calc(100% - 10%);
-            }
-        }
-        html {
-            scroll-behavior: smooth;
-        }
-        body {
-            perspective: 1600px;
-        }
-        .scroll-depth-layer {
-            transform: translate3d(0, var(--depth-y, 0), 0) scale(var(--depth-scale, 1));
-            transform-origin: center 45%;
-            will-change: transform;
-        }
-        .scroll-card-depth {
-            transform: perspective(1100px)
-                translate3d(0, var(--card-scroll-y, 0), 0)
-                rotateX(var(--card-scroll-x, 0deg));
-            transform-origin: center bottom;
-            will-change: transform;
-            transition: box-shadow 300ms ease;
-        }
-        .scroll-card-depth.visible,
-        .fade-in.visible {
-            backface-visibility: hidden;
-        }
-        .scroll-image-depth {
-            transform: scale(var(--image-scale, 1.06))
-                translate3d(0, var(--image-y, 0), 0);
-            will-change: transform;
-        }
-        .scroll-divider-depth {
-            transform: translate3d(var(--divider-x, 0), 0, 0) scaleX(var(--divider-scale, 1));
-            transform-origin: center;
-            will-change: transform;
-        }
-        section {
-            position: relative;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .scroll-depth-layer,
-            .scroll-card-depth,
-            .scroll-image-depth,
-            .scroll-divider-depth {
-                transform: none !important;
-            }
-        }
-        /* Cada bloco vira uma mini-cena controlada pela rolagem */
-        .global-scroll-section {
-            height: 170vh;
-            min-height: 1000px;
-        }
-        .global-scroll-section > .max-w-7xl,
-        .global-scroll-section > .max-w-5xl,
-        body > footer.global-scroll-section {
-            position: sticky;
-            top: 64px;
-            min-height: calc(100vh - 64px);
-        }
-        .global-scroll-section > .max-w-7xl,
-        .global-scroll-section > .max-w-5xl {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            opacity: var(--scene-opacity, 1);
-            filter: blur(var(--scene-blur, 0px));
-            transform:
-                translate3d(var(--scene-x, 0), var(--scene-y, 0), 0)
-                scale(var(--scene-scale, 1));
-            transform-origin: 50% 46%;
-            will-change: transform, opacity, filter;
-        }
-        #sobre.global-scroll-section,
-        #metodologia.global-scroll-section,
-        #dados.global-scroll-section,
-        #diario.global-scroll-section {
-            background-attachment: scroll;
-        }
-        #dados.global-scroll-section {
-            height: 210vh;
-            min-height: 1450px;
-        }
-        #dados.global-scroll-section > .max-w-7xl {
-            height: calc(100vh - 64px);
-            overflow: hidden;
-            padding-top: 24px;
-            padding-bottom: 24px;
-        }
-        #dados.global-scroll-section > .max-w-7xl > * {
-            flex-shrink: 0;
-        }
-        #dados.global-scroll-section > .max-w-7xl .overflow-x-auto {
-            max-height: 32vh;
-            overflow-y: auto;
-        }
-        #resultados.global-scroll-section {
-            height: 175vh;
-        }
-        #diario.global-scroll-section {
-            height: 205vh;
-        }
-        #diario.global-scroll-section > .max-w-5xl {
-            height: calc(100vh - 64px);
-            overflow: hidden;
-        }
-        body > section.relative.bg-ocean-900.global-scroll-section {
-            height: 150vh;
-            min-height: 900px;
-        }
-        body > section.relative.bg-ocean-900.global-scroll-section > .relative.z-10 {
-            position: sticky;
-            top: 16vh;
-            margin-top: 1vh;
-        }
-        .scene-card {
-            transform:
-                perspective(1000px)
-                translate3d(var(--card-scroll-x, 0), var(--card-scroll-y, 0), 0)
-                rotateX(var(--card-tilt-x, 0deg));
-            will-change: transform, opacity;
-        }
-        #scrub-canvas {
-            position: absolute;
-            z-index: 3;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        .scrub-sky::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(100deg, transparent 15%, rgba(255,255,255,.12) 26%, transparent 38%),
-                radial-gradient(ellipse at 50% 56%, rgba(186,230,253,.16), transparent 46%);
-            opacity: var(--atmosphere, .55);
-            transform: translateX(var(--light-sweep, 0));
-            mix-blend-mode: screen;
-        }
-        .scrub-water {
-            background:
-                linear-gradient(180deg, rgba(224,242,254,.86) 0%, #38bdf8 8%, #0ea5e9 24%, #0369a1 58%, #082f49 100%);
-            box-shadow:
-                0 -18px 42px rgba(186,230,253,.48),
-                inset 0 22px 55px rgba(224,242,254,.24);
-        }
-        .scrub-water::after {
-            content: "";
-            position: absolute;
-            inset: 12% 0 0;
-            background:
-                repeating-radial-gradient(ellipse at 32% 10%, transparent 0 12px, rgba(224,242,254,.22) 13px 14px, transparent 15px 28px);
-            opacity: .48;
-            transform: translateY(var(--water-ripple, 0)) scaleX(var(--water-ripple-scale, 1));
-        }
-        footer.global-scroll-section {
-            height: 70vh;
-            min-height: 520px;
+        .header-inner {
+            width: min(1180px, calc(100% - 40px));
+            min-height: 70px;
+            margin: auto;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 20px;
         }
-        @media (max-width: 768px) {
-            .global-scroll-section,
-            #dados.global-scroll-section,
-            #diario.global-scroll-section,
-            #resultados.global-scroll-section,
-            body > section.relative.bg-ocean-900.global-scroll-section {
-                height: 125vh;
-                min-height: 820px;
-            }
-            #dados.global-scroll-section > .max-w-7xl,
-            #diario.global-scroll-section > .max-w-5xl {
-                height: calc(100vh - 64px);
-                overflow-y: auto;
-                justify-content: flex-start;
-                padding-top: 48px;
-                padding-bottom: 48px;
-            }
-            .global-scroll-section > .max-w-7xl,
-            .global-scroll-section > .max-w-5xl {
-                padding-left: 16px;
-                padding-right: 16px;
-            }
-            body > section.relative.bg-ocean-900.global-scroll-section > .relative.z-10 {
-                top: 20vh;
-            }
+        .brand {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            color: white;
+            font-size: .96rem;
+            font-weight: 800;
+            letter-spacing: .01em;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            color: var(--deep);
+            background: var(--sea-light);
+            border-radius: 12px 12px 12px 4px;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            justify-content: flex-end;
+        }
+        .nav-links a {
+            color: #d8e9e4;
+            font-size: .82rem;
+            font-weight: 650;
+            text-decoration: none;
+        }
+        .nav-links a:hover { color: white; }
+        .hero {
+            position: relative;
+            display: grid;
+            min-height: min(790px, calc(100svh - 74px));
+            overflow: hidden;
+            align-items: center;
+            color: white;
+            background:
+                radial-gradient(ellipse at 82% 25%, rgba(117,196,193,.24), transparent 34%),
+                linear-gradient(128deg, #102f3a 5%, #174852 54%, #087e8b 100%);
+        }
+        .hero::after {
+            position: absolute;
+            right: -9%;
+            bottom: -240px;
+            width: 78%;
+            height: 390px;
+            content: "";
+            background: rgba(117,196,193,.13);
+            border-radius: 50%;
+            transform: rotate(-7deg);
+        }
+        .hero-grid {
+            position: relative;
+            z-index: 1;
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 74px 0 96px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr);
+            align-items: center;
+            gap: clamp(32px, 7vw, 100px);
+        }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 18px;
+            color: var(--sea-light);
+            font-size: .76rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .eyebrow::before {
+            width: 24px;
+            height: 2px;
+            content: "";
+            background: currentColor;
+        }
+        h1, h2, h3, p { margin-top: 0; }
+        h1 {
+            max-width: 760px;
+            margin-bottom: 20px;
+            font-size: clamp(2.8rem, 6.4vw, 6rem);
+            line-height: .99;
+            letter-spacing: -.055em;
+        }
+        h1 em { color: #a4d8c8; font-style: normal; }
+        .hero-lede {
+            max-width: 640px;
+            margin-bottom: 27px;
+            color: #d6e7e2;
+            font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+        }
+        .hero-authors {
+            margin: 0 0 30px;
+            color: #b6d2cc;
+            font-size: .93rem;
+        }
+        .hero-authors strong { color: white; }
+        .button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+        .button {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 20px;
+            color: var(--deep);
+            background: #a4d8c8;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: .92rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+        }
+        .button:hover { color: var(--deep); background: #c1e6d9; transform: translateY(-2px); }
+        .button.secondary {
+            color: white;
+            background: transparent;
+            border-color: rgba(255,255,255,.42);
+        }
+        .button.secondary:hover { background: rgba(255,255,255,.1); }
+        .button.dark { color: white; background: var(--deep); }
+        .button.dark:hover { color: white; background: var(--deep-2); }
+        .hero-art {
+            position: relative;
+            min-height: 350px;
+            display: grid;
+            align-items: center;
+        }
+        .hero-art svg { width: 100%; max-height: 470px; overflow: visible; }
+        .hero-stat {
+            position: absolute;
+            right: -3%;
+            bottom: 8%;
+            max-width: 205px;
+            padding: 16px 19px;
+            color: var(--ink);
+            background: rgba(255,253,248,.94);
+            border: 1px solid rgba(255,255,255,.75);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+        .hero-stat strong { display: block; color: var(--sea); font-size: 1.9rem; line-height: 1.1; }
+        .hero-stat span { display: block; margin-top: 5px; font-size: .79rem; }
+        .section {
+            padding: clamp(70px, 9vw, 120px) 0;
+            scroll-margin-top: 76px;
+        }
+        .section.sand { background: var(--sand); }
+        .section.sea { color: white; background: var(--deep); }
+        .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+        .section-head { max-width: 760px; margin-bottom: 42px; }
+        .section-head.center { margin-right: auto; margin-left: auto; text-align: center; }
+        .section-head h2 {
+            margin-bottom: 14px;
+            font-size: clamp(2rem, 4vw, 3.7rem);
+            line-height: 1.04;
+            letter-spacing: -.045em;
+        }
+        .section-head p { margin-bottom: 0; color: var(--ink-soft); font-size: 1.04rem; }
+        .sea .section-head p { color: #bed4ce; }
+        .kicker {
+            margin: 0 0 11px;
+            color: var(--sea);
+            font-size: .74rem;
+            font-weight: 850;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+        .sea .kicker { color: #a4d8c8; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .card {
+            padding: clamp(22px, 3vw, 34px);
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 12px 35px rgba(16,47,58,.045);
+        }
+        .card h3 { margin-bottom: 10px; font-size: 1.14rem; line-height: 1.28; }
+        .card p:last-child { margin-bottom: 0; }
+        .card p { color: var(--ink-soft); }
+        .card-icon {
+            display: grid;
+            width: 46px;
+            height: 46px;
+            margin-bottom: 18px;
+            place-items: center;
+            color: var(--sea);
+            background: var(--foam);
+            border-radius: 14px;
+            font-size: 1.25rem;
+            font-weight: 850;
+        }
+        .question-card {
+            padding: clamp(22px, 4vw, 40px);
+            background: var(--foam);
+            border-left: 4px solid var(--sea);
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+        .question-card p { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.8rem); font-weight: 720; line-height: 1.43; }
+        .fact-card {
+            padding: 23px;
+            color: white;
+            background: var(--deep-2);
+            border-radius: 19px;
+        }
+        .fact-card strong { display: block; margin-bottom: 4px; color: #a4d8c8; font-size: 2.05rem; line-height: 1.1; }
+        .fact-card span { color: #d8e9e4; font-size: .85rem; }
+
+        #story-scroll {
+            position: relative;
+            height: 330vh;
+            min-height: 1800px;
+            background: #dce9e5;
+        }
+        .story-stage {
+            position: sticky;
+            top: 74px;
+            height: calc(100svh - 74px);
+            min-height: 520px;
+            overflow: hidden;
+            color: white;
+            background: linear-gradient(180deg, #183d4b 0%, #346e79 49%, #7cb7b4 50%, #205b6b 100%);
+            isolation: isolate;
+        }
+        .story-sky, .story-rain, .story-town, .story-water, .story-contours {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .story-sky {
+            background:
+                radial-gradient(ellipse at 76% 18%, rgba(255,239,197,.8) 0 3%, rgba(255,239,197,.2) 8%, transparent 19%),
+                linear-gradient(180deg, rgba(14,39,50,.18), transparent 55%);
+        }
+        .story-contours {
+            top: auto;
+            bottom: 0;
+            height: 55%;
+            opacity: .22;
+            background: repeating-radial-gradient(ellipse at 76% 94%, transparent 0 23px, rgba(233,247,233,.5) 24px 25px, transparent 26px 49px);
+            transform: translateY(var(--contour-shift, 0));
+        }
+        .story-town {
+            top: auto;
+            bottom: 16%;
+            height: 34%;
+            opacity: .95;
+            background:
+                linear-gradient(90deg, transparent 0 3%, #153b43 3% 9%, transparent 9% 12%,
+                    #153b43 12% 18%, transparent 18% 21%, #153b43 21% 30%, transparent 30% 34%,
+                    #153b43 34% 41%, transparent 41% 44%, #153b43 44% 53%, transparent 53% 56%,
+                    #153b43 56% 64%, transparent 64% 67%, #153b43 67% 75%, transparent 75% 78%,
+                    #153b43 78% 86%, transparent 86% 89%, #153b43 89% 96%, transparent 96%);
+            clip-path: polygon(0 63%, 5% 63%, 5% 28%, 11% 28%, 11% 56%, 17% 56%, 17% 10%, 23% 10%, 23% 56%, 30% 56%, 30% 30%, 37% 30%, 37% 66%, 44% 66%, 44% 14%, 51% 14%, 51% 57%, 58% 57%, 58% 34%, 66% 34%, 66% 65%, 72% 65%, 72% 19%, 79% 19%, 79% 58%, 87% 58%, 87% 26%, 94% 26%, 94% 62%, 100% 62%, 100% 100%, 0 100%);
+            transform: translateY(var(--town-shift, 0));
+        }
+        .story-water {
+            top: auto;
+            height: var(--tide-height, 22%);
+            background:
+                linear-gradient(180deg, rgba(208,242,237,.85) 0, rgba(95,190,195,.84) 5%, rgba(27,133,153,.95) 27%, #124b63 100%);
+            box-shadow: 0 -12px 42px rgba(214,247,239,.3), inset 0 20px 50px rgba(255,255,255,.12);
+            transition: height .22s linear;
+        }
+        .story-water::before, .story-water::after {
+            position: absolute;
+            top: -13px;
+            left: -3%;
+            width: 106%;
+            height: 30px;
+            content: "";
+            border-radius: 50%;
+            background: rgba(222,248,241,.48);
+            filter: blur(4px);
+            transform: translateX(var(--wave-shift, 0));
+        }
+        .story-water::after {
+            top: 5px;
+            height: 45px;
+            background: repeating-linear-gradient(175deg, transparent 0 10px, rgba(225,248,240,.3) 11px 12px, transparent 13px 22px);
+            filter: none;
+            opacity: .7;
+        }
+        .story-rain {
+            opacity: var(--rain-level, .15);
+            background: repeating-linear-gradient(105deg, transparent 0 25px, rgba(225,242,246,.55) 26px 27px, transparent 28px 42px);
+            background-size: 70px 90px;
+            transform: translateY(var(--rain-shift, 0));
+            mask-image: linear-gradient(180deg, black, transparent 95%);
+        }
+        .story-overlay {
+            position: absolute;
+            z-index: 5;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(22px, 5vw, 62px);
+            background: linear-gradient(180deg, rgba(9,34,44,.45), transparent 35%, transparent 66%, rgba(8,33,45,.55));
+        }
+        .story-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+        .story-label {
+            padding: 10px 14px;
+            color: white;
+            background: rgba(13,40,49,.55);
+            border: 1px solid rgba(255,255,255,.24);
+            border-radius: 13px;
+            backdrop-filter: blur(12px);
+        }
+        .story-label small { display: block; color: #b9e2d8; font-size: .68rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+        .story-label strong { display: block; font-size: 1.18rem; }
+        .story-values { display: flex; gap: 10px; }
+        .story-value {
+            min-width: 112px;
+            padding: 10px 14px;
+            background: rgba(13,40,49,.58);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 13px;
+            backdrop-filter: blur(12px);
+        }
+        .story-value small { display: block; color: #c8dfd8; font-size: .69rem; }
+        .story-value strong { color: #fff; font-size: 1.14rem; }
+        .story-bottom { max-width: 690px; }
+        .story-bottom .eyebrow { color: #b9e2d8; }
+        .story-bottom h2 { margin: 0 0 8px; font-size: clamp(2rem, 4.5vw, 4.4rem); line-height: 1; letter-spacing: -.045em; }
+        .story-bottom p { max-width: 570px; margin: 0; color: #e0eeea; }
+        .story-progress {
+            position: absolute;
+            z-index: 6;
+            right: 18px;
+            top: 23%;
+            bottom: 23%;
+            width: 3px;
+            background: rgba(255,255,255,.25);
+        }
+        .story-progress span { display: block; width: 100%; height: var(--story-progress, 0%); background: #c4eadc; }
+        .story-caption {
+            position: absolute;
+            z-index: 6;
+            right: 30px;
+            bottom: 18%;
+            color: rgba(255,255,255,.74);
+            font-size: .68rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+        }
+        .story-help { margin-top: 15px; color: var(--ink-soft); font-size: .82rem; text-align: center; }
+        .data-note {
+            margin-top: 18px;
+            padding: 13px 16px;
+            color: #4a5b4f;
+            background: #f0f3e8;
+            border-radius: 12px;
+            font-size: .82rem;
+        }
+        .chart-wrap { padding: 12px; overflow-x: auto; }
+        #tide-chart { display: block; width: 100%; min-width: 620px; height: auto; }
+        .chart-grid { stroke: #dce7e1; stroke-width: 1; }
+        .chart-line { fill: none; stroke: var(--sea); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-point { fill: var(--coral); stroke: white; stroke-width: 3; }
+        .chart-label { fill: var(--ink-soft); font: 12px system-ui, sans-serif; }
+        .chart-value { fill: var(--deep); font: 700 12px system-ui, sans-serif; }
+        .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+        table { width: 100%; border-collapse: collapse; background: white; font-size: .87rem; }
+        th, td { padding: 13px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        th { color: white; background: var(--deep); font-size: .76rem; letter-spacing: .04em; white-space: nowrap; }
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #f4f8f5; }
+        .badge {
+            display: inline-block;
+            padding: 4px 9px;
+            color: #15574f;
+            background: #e3f2e9;
+            border-radius: 999px;
+            font-size: .73rem;
+            font-weight: 760;
+            white-space: nowrap;
+        }
+        .map-layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: 24px; align-items: stretch; }
+        .map-card {
+            position: relative;
+            min-height: 380px;
+            overflow: hidden;
+            background: #d9e8dc;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+        }
+        .map-card svg { display: block; width: 100%; height: 100%; min-height: 380px; }
+        .map-card iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9eee8; }
+        .map-actions { position: absolute; z-index: 2; right: 14px; bottom: 14px; left: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .map-actions .button { min-height: 40px; padding: 8px 14px; font-size: .8rem; }
+        .map-caption {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            max-width: calc(100% - 28px);
+            padding: 8px 11px;
+            color: var(--deep);
+            background: rgba(255,253,248,.92);
+            border-radius: 10px;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+        .model-3d {
+            padding: 15px;
+            background: linear-gradient(145deg, #eef5eb, #d6e6db);
+            border-radius: var(--radius);
+        }
+        .model-3d svg { display: block; width: 100%; height: auto; }
+        .question-list { display: grid; gap: 12px; }
+        .question-item {
+            display: grid;
+            grid-template-columns: 38px 1fr;
+            gap: 14px;
+            padding: 17px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+        .question-number {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            color: white;
+            background: var(--sea);
+            border-radius: 50%;
+            font-size: .85rem;
+            font-weight: 800;
+        }
+        .question-item p { margin: 2px 0 0; font-weight: 680; }
+        .survey-field {
+            min-width: 0;
+            margin: 0;
+            padding: 18px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+        .survey-field legend { padding: 0 5px; font-weight: 760; }
+        .survey-options { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+        .survey-options label {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            color: var(--ink-soft);
+            background: #f5f8f5;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: .83rem;
+        }
+        .survey-options input { accent-color: var(--sea); }
+        #survey-status { min-height: 1.4em; margin: 12px 0 0; color: var(--sea); font-size: .85rem; font-weight: 720; }
+        .metric {
+            height: 100%;
+            padding: 24px;
+            color: white;
+            background: var(--deep-2);
+            border-radius: 20px;
+        }
+        .metric strong { display: block; margin-bottom: 10px; color: #a4d8c8; font-size: clamp(2.4rem, 4vw, 3.6rem); line-height: 1; }
+        .metric span { color: #d4e5df; font-size: .9rem; }
+        .timeline { position: relative; display: grid; gap: 0; }
+        .timeline::before { position: absolute; top: 12px; bottom: 12px; left: 15px; width: 2px; content: ""; background: #b4d7cb; }
+        .timeline-item { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 14px; padding-bottom: 21px; }
+        .timeline-dot { z-index: 1; width: 14px; height: 14px; margin: 7px 0 0 9px; background: var(--coral); border: 3px solid var(--paper); border-radius: 50%; box-shadow: 0 0 0 2px var(--coral); }
+        .timeline-item h3 { margin-bottom: 3px; font-size: 1rem; }
+        .timeline-item p { margin: 0; color: var(--ink-soft); font-size: .88rem; }
+        .timeline-meta { display: block; margin-top: 5px; color: var(--sea); font-size: .76rem; font-weight: 780; }
+        .speaker-panel {
+            position: fixed;
+            z-index: 70;
+            right: 18px;
+            bottom: 18px;
+            left: 18px;
+            display: none;
+            max-width: 1000px;
+            margin: auto;
+            padding: 18px;
+            color: white;
+            background: rgba(16,47,58,.97);
+            border: 1px solid rgba(255,255,255,.17);
+            border-radius: 20px;
+            box-shadow: 0 18px 70px rgba(0,0,0,.26);
+        }
+        body.presenter-mode .speaker-panel { display: grid; grid-template-columns: 1fr auto; gap: 12px 20px; align-items: center; }
+        .speaker-panel h2 { margin: 0; font-size: .85rem; color: #a4d8c8; text-transform: uppercase; letter-spacing: .1em; }
+        #speaker-note { margin: 3px 0 0; color: #eef7f3; font-size: .92rem; }
+        #speaker-step { margin: 0; color: #c3d9d2; font-size: .78rem; }
+        .speaker-controls { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 8px; align-items: center; }
+        .speaker-controls button { min-height: 40px; padding: 8px 13px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; color: white; background: transparent; cursor: pointer; font-weight: 740; }
+        .speaker-controls button:hover { background: rgba(255,255,255,.12); }
+        .speaker-controls .speaker-exit { color: var(--deep); background: #a4d8c8; border-color: #a4d8c8; }
+        .presenter-notice { grid-column: 1 / -1; margin: 0; padding-top: 10px; color: #bed4ce; border-top: 1px solid rgba(255,255,255,.16); font-size: .73rem; }
+        .site-footer { padding: 42px 0 95px; color: #cadbd5; background: #0c2731; }
+        .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; }
+        .site-footer h2 { margin-bottom: 7px; color: white; font-size: 1rem; }
+        .site-footer p { margin: 0; font-size: .83rem; }
+        .site-footer a { color: #a4d8c8; }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.25,1); }
+        .reveal.is-visible { opacity: 1; transform: translateY(0); }
+        .reveal:nth-child(2) { transition-delay: 70ms; }
+        .reveal:nth-child(3) { transition-delay: 130ms; }
+        .reveal:nth-child(4) { transition-delay: 190ms; }
+        .muted { color: var(--ink-soft); }
+        .small { font-size: .8rem; }
+        .mt-24 { margin-top: 24px; }
+        .mt-36 { margin-top: 36px; }
+        .mb-0 { margin-bottom: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+        @media (max-width: 850px) {
+            .nav-links { display: none; }
+            .hero-grid { grid-template-columns: 1fr; padding-top: 62px; }
+            .hero-art { min-height: 270px; max-width: 570px; margin: auto; }
+            .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .grid-3 { grid-template-columns: 1fr; }
+            .map-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .header-inner, .container, .hero-grid { width: min(100% - 28px, 1180px); }
+            .header-inner { min-height: 62px; }
+            .brand { font-size: .83rem; }
+            .brand-mark { width: 34px; height: 34px; }
+            .hero { min-height: unset; }
+            .hero-grid { padding: 50px 0 70px; }
+            h1 { font-size: clamp(2.65rem, 13vw, 4.1rem); }
+            .hero-art { min-height: 225px; }
+            .hero-stat { right: 0; bottom: 0; max-width: 175px; padding: 12px 14px; }
+            .hero-stat strong { font-size: 1.55rem; }
+            .section { padding: 68px 0; }
+            .grid-2, .grid-4 { grid-template-columns: 1fr; }
+            #story-scroll { height: 250vh; min-height: 1500px; }
+            .story-stage { top: 62px; height: calc(100svh - 62px); min-height: 480px; }
+            .story-overlay { padding: 18px 16px 24px; }
+            .story-top { flex-direction: column; }
+            .story-values { width: 100%; }
+            .story-value { flex: 1; min-width: 0; }
+            .story-caption, .story-progress { display: none; }
+            .story-bottom { margin-bottom: 5px; }
+            .story-bottom p { font-size: .87rem; }
+            .story-water { height: calc(var(--tide-height, 22%) * .88); }
+            th, td { padding: 10px; }
+            .speaker-panel { right: 8px; bottom: 8px; left: 8px; padding: 13px; }
+            body.presenter-mode .speaker-panel { grid-template-columns: 1fr; }
+            .speaker-controls { grid-column: 1; grid-row: auto; flex-wrap: wrap; }
+            .presenter-notice { grid-column: 1; }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
-
-    <div id="scroll-progress" aria-hidden="true"></div>
-
-    <!-- Navegação -->
-    <nav class="fixed w-full z-50 transition-all duration-300 bg-ocean-900/90 backdrop-blur-md text-white shadow-lg" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex-shrink-0 font-bold text-xl tracking-tight text-ocean-400">
-                    <i class="fa-solid fa-water mr-2"></i> Projeto Paranaguá
-                </div>
-                <!-- Menu Desktop -->
-                <div class="hidden md:flex space-x-8">
-                    <a href="#sobre" class="hover:text-ocean-400 transition-colors">Sobre</a>
-                    <a href="#metodologia" class="hover:text-ocean-400 transition-colors">Metodologia</a>
-                    <a href="#linha-do-tempo" class="hover:text-ocean-400 transition-colors">Linha do Tempo</a>
-                    <a href="#dados" class="hover:text-ocean-400 transition-colors">Dados Históricos</a>
-                    <a href="#resultados" class="hover:text-ocean-400 transition-colors">Resultados</a>
-                    <a href="#diario" class="hover:text-ocean-400 transition-colors">Diário de Bordo</a>
-                </div>
-                <!-- Mobile Menu Button -->
-                <div class="md:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-white hover:text-ocean-400 focus:outline-none">
-                        <i class="fa-solid fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div id="progress" aria-hidden="true"></div>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="#inicio" aria-label="Início — A maré está subindo em Paranaguá?">
+                <span class="brand-mark" aria-hidden="true">∿</span>
+                <span>Pesquisa Paranaguá <span aria-hidden="true">·</span> 2026</span>
+            </a>
+            <nav class="nav-links" aria-label="Navegação principal">
+                <a href="#pergunta">Pesquisa</a>
+                <a href="#evidencias">Dados</a>
+                <a href="#territorio">Território</a>
+                <a href="#escuta">Entrevistas</a>
+                <a href="#solucoes">Adaptação</a>
+            </nav>
         </div>
-        <!-- Mobile Menu Panel -->
-        <div id="mobile-menu" class="hidden md:hidden bg-ocean-800 pb-4 px-4">
-            <a href="#sobre" class="block py-2 text-sm hover:text-ocean-400">Sobre</a>
-            <a href="#metodologia" class="block py-2 text-sm hover:text-ocean-400">Metodologia</a>
-            <a href="#linha-do-tempo" class="block py-2 text-sm hover:text-ocean-400">Linha do Tempo</a>
-            <a href="#dados" class="block py-2 text-sm hover:text-ocean-400">Dados Históricos</a>
-            <a href="#resultados" class="block py-2 text-sm hover:text-ocean-400">Resultados</a>
-            <a href="#diario" class="block py-2 text-sm hover:text-ocean-400">Diário de Bordo</a>
-        </div>
-    </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <section class="relative pt-32 pb-48 lg:pt-48 lg:pb-64 bg-ocean-900 text-white overflow-hidden">
-        <!-- Background Overlay for aesthetic -->
-        <div class="absolute inset-0 bg-gradient-to-b from-ocean-900 via-ocean-800 to-ocean-600 opacity-80 z-0"></div>
-        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518182170546-076616fd4aa5?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center mix-blend-overlay opacity-30"></div>
-        
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center fade-in">
-            <span class="inline-block py-1 px-3 rounded-full bg-mangrove-500/20 border border-mangrove-500 text-mangrove-400 text-sm font-semibold tracking-wider mb-6">
-                FEIRA DE CIÊNCIAS DO LITORAL PARANAENSE
-            </span>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
-                A maré está subindo em <span class="text-ocean-400">Paranaguá?</span>
-            </h1>
-            <p class="mt-4 max-w-3xl mx-auto text-lg md:text-xl text-slate-300 font-light mb-10">
-                Mudanças climáticas, eventos extremos e a vulnerabilidade socioambiental nos bairros estuarinos da Baía de Paranaguá.
-            </p>
-            <div class="flex justify-center gap-4">
-                <a href="#resultados" class="px-8 py-3 rounded-full bg-ocean-600 hover:bg-ocean-500 font-semibold transition-all transform hover:scale-105 shadow-lg shadow-ocean-600/30">
-                    Ver Resultados
-                </a>
-                <a href="#sobre" class="px-8 py-3 rounded-full glass hover:bg-white/10 font-semibold transition-all">
-                    O Projeto
-                </a>
-            </div>
-        </div>
-
-        <!-- SVG Wave Divider -->
-        <div class="wave-divider">
-            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.3,196.48,111.45,239.38,106.33,281.42,88.75,321.39,56.44Z" class="shape-fill"></path>
-            </svg>
-        </div>
-    </section>
-
-    <!-- Sobre o Projeto -->
-    <section id="sobre" class="py-20 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center fade-in">
+    <main id="conteudo">
+        <section class="hero" id="inicio">
+            <div class="hero-grid">
                 <div>
-                    <h2 class="text-3xl font-bold text-ocean-900 mb-6">O Desafio Climático no Litoral</h2>
-                    <p class="text-slate-600 mb-4 leading-relaxed text-justify">
-                        As mudanças climáticas globais têm provocado a elevação do nível médio do mar e o aumento na frequência e intensidade de eventos meteorológicos extremos. O município de Paranaguá, com sua dinâmica geográfica singular, encontra-se na linha de frente desses impactos.
-                    </p>
-                    <p class="text-slate-600 mb-6 leading-relaxed text-justify">
-                        Este trabalho investiga de que forma os eventos extremos de maré alta e precipitação intensa impactam o cotidiano dos bairros estuarinos e qual é o nível de percepção da população local quanto à necessidade de adaptação climática.
-                    </p>
-                    
-                    <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100">
-                        <h3 class="font-bold text-lg text-ocean-800 mb-2 flex items-center">
-                            <i class="fa-solid fa-bullseye text-ocean-600 mr-2"></i> Objetivo Principal
-                        </h3>
-                        <p class="text-slate-600 text-sm">
-                            Analisar a vulnerabilidade socioambiental de Paranaguá frente ao aumento na frequência de ressacas e alagamentos, identificando áreas críticas e a percepção da comunidade local.
-                        </p>
+                    <p class="eyebrow">Feira Regional de Ciências do Litoral do Paraná</p>
+                    <h1>A maré está subindo em <em>Paranaguá?</em></h1>
+                    <p class="hero-lede">Mudanças climáticas, eventos extremos e a vulnerabilidade socioambiental na Baía de Paranaguá.</p>
+                    <p class="hero-authors"><strong>Pedro de Farias Xavier Toledo</strong><br>Orientadora: Profª Fabiana Cruz Pontes Rodrigues<br>Colégio Estadual “Alberto Gomes Veiga” · Ensino Médio</p>
+                    <div class="button-row">
+                        <a class="button" href="#pergunta" data-mode="visitante">Entrar como visitante <span aria-hidden="true">→</span></a>
+                        <button class="button secondary" type="button" data-mode="apresentador">Área do apresentador <span aria-hidden="true">↗</span></button>
                     </div>
+                    <p class="small" style="margin:15px 0 0;color:#c5dcd5">Uma investigação sobre maré, chuva, território e as vozes de quem vive perto do estuário.</p>
                 </div>
-                <div class="relative">
-                    <img src="https://images.unsplash.com/photo-1464692823616-d36cfae2494f?q=80&w=1000&auto=format&fit=crop" alt="Manguezal e estuário" class="rounded-3xl shadow-2xl z-10 relative">
-                    <div class="absolute -bottom-6 -right-6 w-full h-full border-4 border-mangrove-500 rounded-3xl z-0"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Linha do Tempo em Scroll -->
-    <section id="linha-do-tempo" aria-label="Linha do tempo de marés e chuvas">
-        <div class="scrub-sticky">
-            <div class="scrub-sky"></div>
-            <div class="scrub-rain"></div>
-            <div class="scrub-city"></div>
-            <div class="scrub-water"></div>
-            <canvas id="scrub-canvas" aria-hidden="true"></canvas>
-
-            <div class="scrub-metrics">
-                <div class="scrub-date">
-                    <p class="text-xs uppercase tracking-widest text-sky-300 mb-1">Registro histórico</p>
-                    <strong id="scrub-date" class="text-xl md:text-2xl">15/02/2014</strong>
-                </div>
-                <div class="scrub-values">
-                    <div>
-                        <p class="text-xs text-slate-300">Maré máxima</p>
-                        <strong id="scrub-tide" class="text-xl text-sky-300">2,2 m</strong>
-                    </div>
-                    <div>
-                        <p class="text-xs text-slate-300">Chuva / 24 h</p>
-                        <strong id="scrub-rain" class="text-xl text-emerald-300">85,4 mm</strong>
-                    </div>
-                </div>
-            </div>
-
-            <div class="scrub-caption">
-                <p id="scrub-condition" class="text-sm font-bold uppercase tracking-widest text-sky-300">Sizígia</p>
-                <h3 id="scrub-title">Alagamento crônico</h3>
-                <p id="scrub-description">Transbordamento de canais de drenagem</p>
-            </div>
-
-            <div class="scrub-track" aria-hidden="true">
-                <div class="scrub-track-fill"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Metodologia -->
-    <section id="metodologia" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl font-bold text-ocean-900 mb-4 fade-in">Como a pesquisa foi feita?</h2>
-            <p class="text-slate-500 max-w-2xl mx-auto mb-16 fade-in">Uma abordagem qualiquantitativa dividida em três fases integradas para compreender o cenário físico e social.</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 scroll-reveal">
-                <!-- Fase 1 -->
-                <div class="bg-slate-50 p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-shadow fade-in">
-                    <div class="w-16 h-16 bg-ocean-100 text-ocean-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
-                        <i class="fa-solid fa-file-contract"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-ocean-900 mb-3">Fase 1: Dados Históricos</h3>
-                    <p class="text-slate-600 text-sm">
-                        Levantamento de boletins da Defesa Civil (2014-2024), dados pluviométricos (SIMEPAR/INMET) e tábuas de marés da Marinha para correlacionar chuvas intensas com marés extraordinárias.
-                    </p>
-                </div>
-                
-                <!-- Fase 2 -->
-                <div class="bg-slate-50 p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-shadow fade-in" style="transition-delay: 100ms;">
-                    <div class="w-16 h-16 bg-mangrove-100 text-mangrove-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
-                        <i class="fa-solid fa-satellite"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-ocean-900 mb-3">Fase 2: Análise Espacial</h3>
-                    <p class="text-slate-600 text-sm">
-                        Uso do Google Earth Pro para comparar imagens de satélite ao longo da década, mapeando avanços da água, perda de vegetação de manguezal e alterações no uso do solo nos bairros estuarinos.
-                    </p>
-                </div>
-                
-                <!-- Fase 3 -->
-                <div class="bg-slate-50 p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-xl transition-shadow fade-in" style="transition-delay: 200ms;">
-                    <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-6">
-                        <i class="fa-solid fa-users"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-ocean-900 mb-3">Fase 3: Pesquisa de Campo</h3>
-                    <p class="text-slate-600 text-sm">
-                        Aplicação de questionários com 50 moradores locais (Centro Histórico, Rocio, Ilha dos Valadares, etc.) para avaliar os prejuízos e a percepção da comunidade sobre os alagamentos.
-                    </p>
+                <div class="hero-art" aria-label="Ilustração de maré, manguezal e cidade costeira">
+                    <svg viewBox="0 0 600 440" role="img" aria-labelledby="hero-art-title">
+                        <title id="hero-art-title">Ilustração da Baía de Paranaguá, do manguezal e da cidade</title>
+                        <defs>
+                            <linearGradient id="heroWater" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#87d1c5"/><stop offset="1" stop-color="#146c79"/></linearGradient>
+                            <linearGradient id="heroLand" x1="0" x2="1"><stop stop-color="#76a878"/><stop offset="1" stop-color="#c1cc87"/></linearGradient>
+                        </defs>
+                        <circle cx="430" cy="93" r="44" fill="#f3d9a1" opacity=".92"/>
+                        <path d="M25 295C95 242 150 263 211 231c50-27 79-74 133-58 45 13 73 48 125 35 44-11 71-32 106-11v243H25Z" fill="#265963"/>
+                        <path d="M29 301c83-32 144-12 200-47 60-37 84-68 136-48 59 23 90 44 146 22 32-13 48-20 64-14v203H29Z" fill="url(#heroLand)"/>
+                        <path d="M22 333c91-34 160 19 246-6 69-20 105-53 164-37 72 19 96 4 144-14v141H22Z" fill="url(#heroWater)"/>
+                        <path d="M20 350c90-28 157 19 247-6 74-20 103-45 166-30 65 15 105 3 143-11" fill="none" stroke="#d8f1dc" stroke-width="5" opacity=".76"/>
+                        <g fill="#174a42">
+                            <path d="M77 298v-57l-22 8 18-21-5-25 16 19 18-17-8 26 21 15-27-4-9 56Z"/>
+                            <path d="M132 274v-51l-19 7 15-19-4-22 14 17 17-15-7 22 18 13-22-3-7 51Z"/>
+                            <path d="M186 263v-48l-17 7 13-18-4-20 13 15 15-14-6 20 17 12-20-2-6 48Z"/>
+                        </g>
+                        <g fill="#f8f3e8" stroke="#27545a" stroke-width="3">
+                            <path d="M316 286v-43l35-22 36 22v43Z"/><path d="M382 263v-58l42-26 43 26v58Z"/>
+                            <path d="M457 277v-41l31-19 32 19v41Z"/>
+                        </g>
+                        <g fill="#e57a58">
+                            <path d="M310 245l41-31 42 31Z"/><path d="M373 208l51-36 52 36Z"/><path d="M450 240l38-28 39 28Z"/>
+                        </g>
+                        <g fill="#2d6d75" opacity=".7">
+                            <path d="M333 257h9v12h-9zM358 257h9v12h-9zM402 222h11v15h-11zM432 222h11v15h-11zM475 249h8v11h-8z"/>
+                        </g>
+                    </svg>
+                    <div class="hero-stat"><strong>9 eventos</strong><span>selecionados entre 2014 e 2024 para cruzar maré, chuva e ocorrências.</span></div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Dados Históricos -->
-    <section id="dados" class="py-20 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12 fade-in">
-                <span class="text-ocean-600 text-sm font-bold tracking-wider uppercase">Série 2014-2024</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-ocean-900 mt-2 mb-4">Eventos históricos de maré e chuva</h2>
-                <p class="text-slate-500 max-w-3xl mx-auto">Dados históricos cruzados por maré máxima, chuva acumulada em 24 horas e registros da Defesa Civil (COMPDEC).</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 text-center fade-in">
-                    <p class="text-sm text-slate-500 mb-2">Maior maré registrada</p>
-                    <p class="text-4xl font-extrabold text-ocean-600">2,5 m</p>
-                    <p class="text-sm text-slate-400 mt-1">28/01/2024</p>
+        <section class="section" id="pergunta">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">01 · A investigação</p>
+                    <h2>Uma pergunta sobre água e vida cotidiana</h2>
+                    <p>Paranaguá reúne rios, baía, ilhas, manguezais e bairros estuarinos. Em episódios de chuva forte, a maré alta pode dificultar a drenagem e ampliar os impactos nas comunidades.</p>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 text-center fade-in">
-                    <p class="text-sm text-slate-500 mb-2">Maior chuva em 24 h</p>
-                    <p class="text-4xl font-extrabold text-mangrove-700">145 mm</p>
-                    <p class="text-sm text-slate-400 mt-1">28/01/2024</p>
+                <div class="question-card reveal">
+                    <p>De que forma eventos extremos de maré alta e precipitação intensa afetam a vulnerabilidade socioambiental dos bairros estuarinos de Paranaguá, e como os moradores percebem a necessidade de adaptação?</p>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 text-center fade-in">
-                    <p class="text-sm text-slate-500 mb-2">Eventos de alagamento severo</p>
-                    <p class="text-4xl font-extrabold text-orange-500">2</p>
-                    <p class="text-sm text-slate-400 mt-1">2022 e 2024</p>
+                <div class="grid-3 mt-36">
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">01</div><h3>Observar os eventos</h3><p>Cruzar registros selecionados de maré, precipitação e Defesa Civil entre 2014 e 2024.</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">02</div><h3>Compreender o território</h3><p>Comparar imagens históricas e observar mudanças na vegetação costeira e no uso do solo.</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">03</div><h3>Ouvir a comunidade</h3><p>Investigar experiências de alagamento, prejuízos, mobilidade e conhecimento sobre adaptação.</p></article>
                 </div>
             </div>
+        </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                <div class="lg:col-span-3 bg-white rounded-3xl shadow-lg border border-slate-100 p-6 md:p-8 fade-in">
-                    <h3 class="text-xl font-bold text-ocean-900 mb-6">Máximos por evento</h3>
-                    <div class="space-y-5" id="historical-bars">
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">15/02/2014</span><span class="text-ocean-600">2,2 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:88%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">10/08/2015</span><span class="text-ocean-600">1,7 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:68%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">04/11/2016</span><span class="text-ocean-600">1,9 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:76%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">23/01/2021</span><span class="text-ocean-600">2,3 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:92%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">05/03/2022</span><span class="text-ocean-600">2,4 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:96%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">12/10/2023</span><span class="text-ocean-600">2,3 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:92%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">28/01/2024</span><span class="text-ocean-600">2,5 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:100%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">14/06/2024</span><span class="text-ocean-600">1,6 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:64%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-sm mb-1"><span class="font-semibold text-slate-700">02/09/2024</span><span class="text-ocean-600">2,1 m</span></div>
-                            <div class="bg-slate-100 rounded-full"><div class="bar-tide" style="width:84%"></div></div>
+        <section id="story-scroll" aria-label="Narrativa visual controlada pela rolagem">
+            <div class="story-stage">
+                <div class="story-sky"></div>
+                <div class="story-rain"></div>
+                <div class="story-contours"></div>
+                <div class="story-town"></div>
+                <div class="story-water"></div>
+                <div class="story-overlay">
+                    <div class="story-top">
+                        <div class="story-label"><small>Evento selecionado</small><strong id="story-date">15/02/2014</strong></div>
+                        <div class="story-values">
+                            <div class="story-value"><small>Maré máxima</small><strong id="story-tide">2,2 m</strong></div>
+                            <div class="story-value"><small>Chuva em 24 h</small><strong id="story-rain">85,4 mm</strong></div>
                         </div>
                     </div>
+                    <div class="story-bottom">
+                        <p class="eyebrow" id="story-condition">Sizígia · registro COMPDEC</p>
+                        <h2 id="story-title">Quando a água encontra barreiras</h2>
+                        <p id="story-description">A combinação de maré e chuva pode dificultar o escoamento e afetar áreas baixas.</p>
+                        <p class="story-help">Continue rolando para percorrer os registros de 2014 a 2024.</p>
+                    </div>
                 </div>
+                <div class="story-progress" aria-hidden="true"><span id="story-progress-fill"></span></div>
+                <span class="story-caption" aria-hidden="true">Maré · chuva · território</span>
+            </div>
+        </section>
 
-                <div class="lg:col-span-2 bg-ocean-900 rounded-3xl p-6 md:p-8 text-white fade-in">
-                    <h3 class="text-xl font-bold mb-5">Leitura dos registros</h3>
-                    <ul class="space-y-5 text-sm text-slate-200">
-                        <li class="flex gap-3"><i class="fa-solid fa-circle-check text-mangrove-400 mt-1"></i><span><strong>Maior risco combinado:</strong> maré alta de 2,5 m com 145 mm de chuva em 28/01/2024.</span></li>
-                        <li class="flex gap-3"><i class="fa-solid fa-circle-check text-mangrove-400 mt-1"></i><span><strong>Quatro anos críticos:</strong> 2021, 2022, 2023 e 2024 registraram marés iguais ou superiores a 2,3 m.</span></li>
-                        <li class="flex gap-3"><i class="fa-solid fa-circle-check text-mangrove-400 mt-1"></i><span><strong>As sizígias concentram os casos:</strong> sete dos nove registros ocorreram em condição lunar de sizígia.</span></li>
-                        <li class="flex gap-3"><i class="fa-solid fa-circle-check text-mangrove-400 mt-1"></i><span><strong>Continuidade do problema:</strong> a Defesa Civil registrou alagamentos, transbordamentos e danos na maioria dos eventos críticos.</span></li>
-                    </ul>
+        <section class="section sand" id="metodo">
+            <div class="container">
+                <div class="section-head center reveal">
+                    <p class="kicker">02 · Como foi feita</p>
+                    <h2>Três frentes que se complementam</h2>
+                    <p>Uma abordagem qualiquantitativa combina fontes documentais, leitura espacial e percepção dos moradores.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">A</div><h3>Dados secundários</h3><p>Tábuas de maré da DHN, dados pluviométricos consultados no INMET/BDMEP e SIMEPAR, e registros da Defesa Civil (COMPDEC).</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">B</div><h3>Imagens históricas</h3><p>Google Earth Pro para comparar margens do Itiberê e do Emboguaçu, com atenção à vegetação costeira e às mudanças de uso do solo.</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">C</div><h3>Pesquisa de campo</h3><p>Questionários presenciais e online com moradores e comerciantes de áreas expostas, abordando alagamentos, perdas e adaptação.</p></article>
+                </div>
+                <div class="grid-2 mt-36">
+                    <article class="card reveal">
+                        <p class="kicker">Fundamentação científica</p>
+                        <h3>O que Angulo e Souza ajudam a compreender</h3>
+                        <p>O artigo revisa indicadores costeiros usados para reconstruir paleoníveis marinhos do Quaternário. Os autores classificam esses indicadores e discutem incertezas e erros de interpretação — um alerta importante para distinguir evidências de longo prazo de oscilações e eventos atuais.</p>
+                        <p class="small muted">Essa revisão geológica não prova, por si só, uma tendência recente de elevação do nível do mar em Paranaguá; para isso seriam necessárias séries locais contínuas e comparáveis.</p>
+                        <a href="https://doi.org/10.5380/abequa.v5i2.36533" target="_blank" rel="noopener noreferrer">Consultar artigo e resumo na UFPR <span aria-hidden="true">↗</span></a>
+                    </article>
+                    <article class="card reveal">
+                        <p class="kicker">Conceito-chave</p>
+                        <h3>Adaptação Baseada em Ecossistemas</h3>
+                        <p>Manguezais, áreas úmidas e vegetação costeira podem reduzir a exposição a impactos e contribuir para a resiliência. Preservar esses ambientes precisa caminhar junto com planejamento urbano, drenagem e preparação comunitária.</p>
+                        <a href="https://www.ipcc.ch/report/ar6/syr/" target="_blank" rel="noopener noreferrer">Relatório de Síntese do IPCC (2023) <span aria-hidden="true">↗</span></a>
+                    </article>
                 </div>
             </div>
+        </section>
 
-            <div class="mt-10 bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden fade-in">
-                <div class="px-6 py-5 border-b border-slate-100">
-                    <h3 class="text-xl font-bold text-ocean-900">Registro completo dos eventos</h3>
+        <section class="section" id="evidencias">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">03 · Dados históricos</p>
+                    <h2>Nove registros para investigar eventos extremos</h2>
+                    <p>Os eventos selecionados permitem observar quando marés elevadas coincidiram com chuva e ocorrências urbanas. São registros pontuais, não uma série contínua de nível médio do mar.</p>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left">
-                        <thead class="bg-ocean-900 text-white">
-                            <tr>
-                                <th class="px-5 py-4 whitespace-nowrap">Data</th>
-                                <th class="px-5 py-4 whitespace-nowrap">Maré máx.</th>
-                                <th class="px-5 py-4 whitespace-nowrap">Chuva 24 h</th>
-                                <th class="px-5 py-4 whitespace-nowrap">Condição</th>
-                                <th class="px-5 py-4 whitespace-nowrap">COMPDEC</th>
-                                <th class="px-5 py-4 min-w-64">Observações</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">15/02/2014</td><td class="px-5 py-4">2,2 m</td><td class="px-5 py-4">85,4 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Crônico</td><td class="px-5 py-4 text-slate-600">Transbordamento de canais de drenagem</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">10/08/2015</td><td class="px-5 py-4">1,7 m</td><td class="px-5 py-4">12,0 mm</td><td class="px-5 py-4">Quadratura</td><td class="px-5 py-4">Sem Ocorrência</td><td class="px-5 py-4 text-slate-600">-</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">04/11/2016</td><td class="px-5 py-4">1,9 m</td><td class="px-5 py-4">45,0 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Leve</td><td class="px-5 py-4 text-slate-600">Lâmina d'água na Rua da Praia</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">23/01/2021</td><td class="px-5 py-4">2,3 m</td><td class="px-5 py-4">110,5 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Crônico</td><td class="px-5 py-4 text-slate-600">Água invadiu comércios</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">05/03/2022</td><td class="px-5 py-4">2,4 m</td><td class="px-5 py-4">95,0 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Severo</td><td class="px-5 py-4 text-slate-600">Danos materiais na Ilha dos Valadares</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">12/10/2023</td><td class="px-5 py-4">2,3 m</td><td class="px-5 py-4">130,2 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Transbordamento</td><td class="px-5 py-4 text-slate-600">Maré formou barreira impedindo escoamento</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">28/01/2024</td><td class="px-5 py-4">2,5 m</td><td class="px-5 py-4">145,0 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Severo</td><td class="px-5 py-4 text-slate-600">Risco de retorno de esgoto no Rocio</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">14/06/2024</td><td class="px-5 py-4">1,6 m</td><td class="px-5 py-4">5,0 mm</td><td class="px-5 py-4">Normal</td><td class="px-5 py-4">Sem Ocorrência</td><td class="px-5 py-4 text-slate-600">Escoamento normal das águas</td></tr>
-                            <tr class="event-row"><td class="px-5 py-4 font-semibold">02/09/2024</td><td class="px-5 py-4">2,1 m</td><td class="px-5 py-4">70,0 mm</td><td class="px-5 py-4">Sizígia</td><td class="px-5 py-4">Alagamento Moderado</td><td class="px-5 py-4 text-slate-600">Alagamentos no Jardim Iguaçu</td></tr>
-                        </tbody>
+                <div class="grid-3 mb-0">
+                    <div class="fact-card reveal"><strong>2,5 m</strong><span>Maior nível de maré na amostra · 28/01/2024</span></div>
+                    <div class="fact-card reveal"><strong>145 mm</strong><span>Maior precipitação acumulada em 24 h · 28/01/2024</span></div>
+                    <div class="fact-card reveal"><strong>7 de 9</strong><span>Registros classificados como sizígia na planilha compartilhada</span></div>
+                </div>
+                <article class="card mt-36 reveal">
+                    <h3>Maré máxima nos eventos selecionados</h3>
+                    <div class="chart-wrap"><svg id="tide-chart" viewBox="0 0 840 300" role="img" aria-label="Gráfico dos níveis máximos de maré dos nove eventos selecionados"></svg></div>
+                    <p class="data-note">Os pontos representam datas selecionadas, não medições anuais comparáveis. Eles ajudam a discutir eventos extremos, mas não permitem concluir sozinhos que o nível médio do mar está subindo.</p>
+                </article>
+                <div class="table-wrap mt-36 reveal">
+                    <table>
+                        <caption class="small muted" style="padding:12px;text-align:left">Fonte: planilha histórica compartilhada pelo pesquisador; ocorrências atribuídas aos registros COMPDEC informados.</caption>
+                        <thead><tr><th>Data</th><th>Maré máx.</th><th>Chuva / 24 h</th><th>Condição</th><th>Registro</th><th>Observação</th></tr></thead>
+                        <tbody id="event-rows"></tbody>
                     </table>
                 </div>
+                <p class="small muted mt-24">Fonte primária: <a href="https://docs.google.com/spreadsheets/d/12cbUkKYTVyb5P2MfHKKdLxVYWMGOZaAgA6uySIRoDm4/edit?usp=sharing" target="_blank" rel="noopener noreferrer">planilha “Dados Históricos Mares Chuvas Paranaguá 2014 a 2024”</a>.</p>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Resultados e Estatísticas -->
-    <section id="resultados" class="py-24 bg-ocean-900 text-white relative overflow-hidden">
-        <!-- Decoration -->
-        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-ocean-600 opacity-20 blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-mangrove-500 opacity-20 blur-3xl"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center mb-16 fade-in">
-                <h2 class="text-3xl md:text-4xl font-bold mb-4">A Voz da Comunidade</h2>
-                <p class="text-ocean-100 max-w-2xl mx-auto">Resultados obtidos a partir dos questionários aplicados a 50 moradores e comerciantes expostos aos eventos extremos em Paranaguá.</p>
-            </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 scroll-reveal">
-                <!-- Stat 1 -->
-                <div class="glass p-6 rounded-2xl text-center fade-in">
-                    <div class="text-4xl md:text-5xl font-extrabold text-ocean-400 mb-2 flex justify-center items-baseline">
-                        <span class="counter" data-target="86">0</span>%
-                    </div>
-                    <p class="text-sm text-slate-300 font-medium">Notaram aumento na frequência de alagamentos por maré alta na última década.</p>
+        <section class="section sand" id="territorio">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">04 · Leitura espacial</p>
+                    <h2>O estuário visto de perto</h2>
+                    <p>O diário descreve a comparação de imagens de 2014 e 2024 nas margens dos rios Itiberê e Emboguaçu, observando áreas de manguezal e ocupação urbana.</p>
                 </div>
-                
-                <!-- Stat 2 -->
-                <div class="glass p-6 rounded-2xl text-center fade-in" style="transition-delay: 100ms;">
-                    <div class="text-4xl md:text-5xl font-extrabold text-red-400 mb-2 flex justify-center items-baseline">
-                        <span class="counter" data-target="68">0</span>%
-                    </div>
-                    <p class="text-sm text-slate-300 font-medium">Relataram perdas materiais ou transtornos severos de mobilidade (aulas, comércio).</p>
-                </div>
-                
-                <!-- Stat 3 -->
-                <div class="glass p-6 rounded-2xl text-center fade-in" style="transition-delay: 200ms;">
-                    <div class="text-4xl md:text-5xl font-extrabold text-mangrove-400 mb-2 flex justify-center items-baseline">
-                        <span class="counter" data-target="78">0</span>%
-                    </div>
-                    <p class="text-sm text-slate-300 font-medium">Consideram os manguezais barreiras essenciais contra erosão e inundações.</p>
-                </div>
-                
-                <!-- Stat 4 -->
-                <div class="glass p-6 rounded-2xl text-center fade-in" style="transition-delay: 300ms;">
-                    <div class="text-4xl md:text-5xl font-extrabold text-orange-400 mb-2 flex justify-center items-baseline">
-                        <span class="counter" data-target="62">0</span>%
-                    </div>
-                    <p class="text-sm text-slate-300 font-medium">Declararam desconhecer ações públicas ou planos de adaptação climática urbana.</p>
-                </div>
-            </div>
-
-            <div class="mt-16 bg-white/10 rounded-3xl p-8 backdrop-blur-md border border-white/20 fade-in">
-                <h3 class="text-2xl font-bold text-white mb-4">Conclusão Crítica</h3>
-                <p class="text-slate-200 leading-relaxed text-justify">
-                    A combinação letal de marés meteorológicas de sizígia e chuvas intensas tem gerado eventos críticos, especialmente registrados nos anos de <strong>2014, 2021, 2022, 2023 e 2024</strong>. A perda da vegetação de manguezal por aterramentos irregulares exacerbou essa vulnerabilidade. Paranaguá exige políticas urgentes baseadas na <strong>Adaptação Baseada em Ecossistemas (AbE)</strong> e no fortalecimento da educação ambiental local.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diário de Bordo -->
-    <section id="diario" class="py-20 bg-slate-50">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 fade-in">
-                <h2 class="text-3xl font-bold text-ocean-900 mb-4">Diário de Bordo</h2>
-                <p class="text-slate-500">Cronograma de desenvolvimento e atividades do projeto.</p>
-            </div>
-
-            <div class="relative border-l-4 border-ocean-200 ml-4 md:ml-0 md:mx-auto max-w-3xl scroll-reveal">
-                
-                <!-- Fase 1 -->
-                <div class="mb-10 ml-8 relative fade-in">
-                    <span class="absolute -left-11 flex items-center justify-center w-8 h-8 rounded-full bg-ocean-600 text-white ring-4 ring-white">
-                        <i class="fa-solid fa-book-open text-xs"></i>
-                    </span>
-                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-                        <span class="text-sm text-ocean-600 font-bold tracking-wide">AGO-SET / 2026</span>
-                        <h3 class="text-lg font-bold text-slate-800 mt-1">Fase 1: Dados e Revisão</h3>
-                        <p class="text-slate-600 text-sm mt-2">
-                            Levantamento de artigos, tábuas de marés (DHN), dados pluviométricos e boletins da Defesa Civil. Cruzamento para achar eventos simultâneos.<br>
-                            <span class="text-xs font-semibold text-slate-400 mt-2 block"><i class="fa-solid fa-clock"></i> 25 horas | <i class="fa-solid fa-user-group"></i> 2 pessoas</span>
-                        </p>
+                <div class="map-layout">
+                    <figure class="map-card reveal" id="map-card">
+                        <svg viewBox="0 0 700 440" role="img" aria-labelledby="map-title map-desc">
+                            <title id="map-title">Esquema ilustrativo dos bairros e cursos d'água estudados em Paranaguá</title>
+                            <desc id="map-desc">Mapa esquemático, sem escala, com áreas de estudo próximas ao estuário, aos rios Itiberê e Emboguaçu, Rocio, Ilha dos Valadares e Jardim Iguaçu.</desc>
+                            <rect width="700" height="440" fill="#e4eddd"/>
+                            <path d="M0 58C116 79 168 106 244 92s116-47 192-32 149 53 264 21v179c-112-23-174 24-270 12s-139-43-216-16S86 294 0 277Z" fill="#aed0c1"/>
+                            <path d="M0 189c87-32 144-1 214-19 61-16 97-62 151-44 62 20 104 70 176 50 53-15 102-8 159 14v106c-80-25-147-3-210 9-75 15-115-26-177-9-67 18-116 61-192 42S45 308 0 332Z" fill="#58a7ae"/>
+                            <path d="M75 0c52 61 19 97 55 130s81 9 119 41 28 91 78 109 88-6 135 26 54 68 70 134" fill="none" stroke="#217e89" stroke-width="21" opacity=".92"/>
+                            <path d="M540 0c-13 58-67 78-49 124s84 39 71 91-76 72-52 122 70 52 60 103" fill="none" stroke="#318d96" stroke-width="14" opacity=".9"/>
+                            <path d="M10 348c123-32 206 13 283-12s122-45 198-26 128 16 209-3v133H10Z" fill="#f0ead4"/>
+                            <g fill="#164c42" opacity=".88">
+                                <circle cx="160" cy="266" r="13"/><circle cx="190" cy="282" r="16"/><circle cx="223" cy="262" r="12"/><circle cx="252" cy="276" r="15"/>
+                                <circle cx="430" cy="151" r="13"/><circle cx="460" cy="163" r="15"/><circle cx="487" cy="148" r="12"/><circle cx="517" cy="165" r="16"/>
+                                <circle cx="320" cy="202" r="11"/><circle cx="345" cy="216" r="14"/><circle cx="368" cy="198" r="12"/>
+                            </g>
+                            <g fill="#17343a" font-family="system-ui,sans-serif" font-size="15" font-weight="700">
+                                <text x="54" y="115">Rio Emboguaçu</text><text x="488" y="83">Rio Itiberê</text>
+                                <text x="120" y="321">Rocio</text><text x="286" y="180">Centro / Rua da Praia</text>
+                                <text x="398" y="201">Ilha dos Valadares</text><text x="530" y="367">Jardim Iguaçu</text>
+                            </g>
+                            <g fill="#e57a58" stroke="white" stroke-width="4">
+                                <circle cx="154" cy="302" r="9"/><circle cx="311" cy="166" r="9"/><circle cx="459" cy="207" r="9"/><circle cx="552" cy="344" r="9"/>
+                            </g>
+                            <g transform="translate(630 35)" fill="#17343a">
+                                <path d="M15 0 29 38 15 31 1 38Z"/><text x="10" y="56" font-size="12" font-family="system-ui,sans-serif">N</text>
+                            </g>
+                        </svg>
+                        <figcaption class="map-caption">Esquema localizador ilustrativo · sem escala e sem georreferenciamento</figcaption>
+                        <div class="map-actions">
+                            <button class="button dark" type="button" id="load-satellite">Carregar mapa de satélite</button>
+                            <a class="button" href="https://earth.google.com/web/search/Paranagu%C3%A1,+PR/" target="_blank" rel="noopener noreferrer">Abrir Google Earth <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </figure>
+                    <div class="card reveal">
+                        <p class="kicker">Modelo espacial</p>
+                        <h3>Uma leitura tridimensional do risco</h3>
+                        <p>O modelo abaixo é uma representação didática do encontro entre manguezal, área urbana, chuva e maré. Não substitui o levantamento de cotas ou o mapeamento feito no software.</p>
+                        <div class="model-3d">
+                            <svg viewBox="0 0 640 390" role="img" aria-labelledby="model-title model-desc">
+                                <title id="model-title">Modelo 3D conceitual de manguezal, bairro e nível da água</title>
+                                <desc id="model-desc">Ilustração em perspectiva de uma área estuarina com água, manguezal, casas e precipitação.</desc>
+                                <defs><linearGradient id="modelSea" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#71c4c0"/><stop offset="1" stop-color="#17677b"/></linearGradient></defs>
+                                <path d="M54 251 298 117 583 250 337 383Z" fill="#bacb9b"/>
+                                <path d="M54 251 337 383v-37L54 216Z" fill="#829a7c"/>
+                                <path d="M337 383 583 250v-38L337 346Z" fill="#657f72"/>
+                                <path d="M75 267 262 165 433 244 242 347Z" fill="url(#modelSea)"/>
+                                <path d="M78 266 262 164" fill="none" stroke="#d9f3e5" stroke-width="5"/>
+                                <g fill="#1c5747">
+                                    <path d="M157 239v-70l-27 11 22-27-4-25 19 21 23-19-9 29 26 17-31-4-8 67Z"/>
+                                    <path d="M207 260v-54l-21 8 17-21-3-20 15 17 18-15-7 22 20 13-24-3-6 53Z"/>
+                                    <path d="M268 197v-51l-19 8 15-20-3-19 14 16 17-14-7 21 19 12-22-2-5 49Z"/>
+                                </g>
+                                <g fill="#f7f1df" stroke="#46636a" stroke-width="2">
+                                    <path d="M369 239v-41l34-19 36 19v41Z"/><path d="M430 214v-48l40-22 39 22v48Z"/>
+                                    <path d="M374 199l29-17 30 17Z"/><path d="M422 168l48-27 48 27Z"/>
+                                </g>
+                                <g fill="#d97857"><path d="M365 200l38-24 39 24Z"/><path d="M422 169l48-31 49 31Z"/></g>
+                                <path d="M270 114 262 77M293 110l-2-38M316 112l8-40M341 123l16-34" stroke="#4d8192" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                                <path d="M79 284c58-19 95 19 157-1 54-17 80-31 129-9" fill="none" stroke="#e1f4e7" stroke-width="3" opacity=".8"/>
+                                <text x="94" y="316" fill="#174852" font-size="15" font-family="system-ui,sans-serif" font-weight="700">estuário</text>
+                                <text x="187" y="139" fill="#174852" font-size="14" font-family="system-ui,sans-serif" font-weight="700">manguezal</text>
+                                <text x="446" y="124" fill="#174852" font-size="14" font-family="system-ui,sans-serif" font-weight="700">bairro</text>
+                                <text x="390" y="282" fill="#fff" font-size="13" font-family="system-ui,sans-serif">nível da água</text>
+                            </svg>
+                        </div>
+                        <p class="small muted mt-24">Esquema conceitual em perspectiva, elaborado para explicar a relação entre elementos do território.</p>
                     </div>
                 </div>
-
-                <!-- Fase 2 -->
-                <div class="mb-10 ml-8 relative fade-in">
-                    <span class="absolute -left-11 flex items-center justify-center w-8 h-8 rounded-full bg-mangrove-500 text-white ring-4 ring-white">
-                        <i class="fa-solid fa-earth-americas text-xs"></i>
-                    </span>
-                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-                        <span class="text-sm text-mangrove-600 font-bold tracking-wide">SET / 2026</span>
-                        <h3 class="text-lg font-bold text-slate-800 mt-1">Fase 2: Análise Geoespacial</h3>
-                        <p class="text-slate-600 text-sm mt-2">
-                            Mapeamento via satélite das perdas de vegetação devido a aterramentos clandestinos nas margens dos rios Itiberê e Emboguaçu.<br>
-                            <span class="text-xs font-semibold text-slate-400 mt-2 block"><i class="fa-solid fa-clock"></i> 15 horas | <i class="fa-solid fa-user"></i> 1 pessoa</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Fase 3 -->
-                <div class="mb-10 ml-8 relative fade-in">
-                    <span class="absolute -left-11 flex items-center justify-center w-8 h-8 rounded-full bg-orange-500 text-white ring-4 ring-white">
-                        <i class="fa-solid fa-comments text-xs"></i>
-                    </span>
-                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-                        <span class="text-sm text-orange-600 font-bold tracking-wide">INÍCIO DE OUT / 2026</span>
-                        <h3 class="text-lg font-bold text-slate-800 mt-1">Fase 3: Pesquisa com a Comunidade</h3>
-                        <p class="text-slate-600 text-sm mt-2">
-                            Aplicação de questionários (online e presencial) sobre prejuízos e percepção socioambiental da população atingida pelos alagamentos.<br>
-                            <span class="text-xs font-semibold text-slate-400 mt-2 block"><i class="fa-solid fa-clock"></i> 20 horas | <i class="fa-solid fa-user-group"></i> 51 pessoas (Moradores + Pesquisador)</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Fase 4 & 5 -->
-                <div class="mb-10 ml-8 relative fade-in">
-                    <span class="absolute -left-11 flex items-center justify-center w-8 h-8 rounded-full bg-blue-500 text-white ring-4 ring-white">
-                        <i class="fa-solid fa-flag-checkered text-xs"></i>
-                    </span>
-                    <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
-                        <span class="text-sm text-blue-600 font-bold tracking-wide">OUT-NOV / 2026</span>
-                        <h3 class="text-lg font-bold text-slate-800 mt-1">Fase 4 e 5: Banner Oficial e Site</h3>
-                        <p class="text-slate-600 text-sm mt-2">
-                            Tabulação dos dados, construção do Banner para a Feira da UFPR e desenvolvimento deste website como portfólio digital da pesquisa.<br>
-                            <span class="text-xs font-semibold text-slate-400 mt-2 block"><i class="fa-solid fa-clock"></i> 30 horas totais</span>
-                        </p>
-                    </div>
-                </div>
-
+                <p class="data-note">O diário registra observações visuais de perda de vegetação em setores da Vila do Povo e do entorno do Parque Estadual do Palmito. A própria pesquisa aponta uma limitação: imagens gratuitas nem sempre coincidem com o horário de pico da maré. O mapa de satélite é opcional e requer internet; o esquema local permanece disponível sem conexão.</p>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Footer -->
-    <footer class="bg-ocean-900 text-slate-400 py-12 border-t border-ocean-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div>
-                    <h4 class="text-white text-lg font-bold mb-2">Projeto de Pesquisa Escolar</h4>
-                    <p class="text-sm mb-1"><strong>Autor:</strong> Pedro de Farias Xavier Toledo</p>
-                    <p class="text-sm mb-1"><strong>Orientadora:</strong> Fabiana Cruz Pontes Rodrigues</p>
-                    <p class="text-sm">Colégio Estadual "Alberto Gomes Veiga"</p>
+        <section class="section" id="escuta">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">05 · Vozes da comunidade</p>
+                    <h2>Roteiro de perguntas para ouvir moradores</h2>
+                    <p>Modelo de questões alinhado aos temas descritos no diário: frequência percebida dos alagamentos, prejuízos cotidianos e conhecimento sobre adaptação climática.</p>
                 </div>
-                <div class="md:text-right">
-                    <p class="text-sm font-semibold text-ocean-400 mb-2">Apresentado na:</p>
-                    <p class="text-white font-bold">FEIRA DE CIÊNCIAS DO LITORAL PARANAENSE (2026)</p>
-                    <p class="text-xs mt-4">Pesquisa de Iniciação Científica e Desenvolvimento Tecnológico.</p>
+                <div class="grid-2">
+                    <form class="question-list" id="visitor-questionnaire">
+                        <fieldset class="survey-field reveal"><legend>1. Em qual região de Paranaguá você mora?</legend><div class="survey-options">
+                            <label><input type="radio" name="regiao" value="rocio" required> Rocio</label>
+                            <label><input type="radio" name="regiao" value="valadares"> Ilha dos Valadares</label>
+                            <label><input type="radio" name="regiao" value="centro"> Centro / Rua da Praia</label>
+                            <label><input type="radio" name="regiao" value="outra"> Outra região</label>
+                        </div></fieldset>
+                        <fieldset class="survey-field reveal"><legend>2. Você percebeu mudança na frequência dos alagamentos?</legend><div class="survey-options">
+                            <label><input type="radio" name="frequencia" value="aumentou" required> Sim, aumentou</label>
+                            <label><input type="radio" name="frequencia" value="nao"> Não percebi mudança</label>
+                            <label><input type="radio" name="frequencia" value="nao-sei"> Não sei dizer</label>
+                        </div></fieldset>
+                        <fieldset class="survey-field reveal"><legend>3. Alagamentos já trouxeram prejuízos ou dificultaram seu deslocamento?</legend><div class="survey-options">
+                            <label><input type="radio" name="impacto" value="prejuizo" required> Prejuízo material</label>
+                            <label><input type="radio" name="impacto" value="mobilidade"> Mobilidade</label>
+                            <label><input type="radio" name="impacto" value="ambos"> Os dois</label>
+                            <label><input type="radio" name="impacto" value="nenhum"> Nenhum desses</label>
+                        </div></fieldset>
+                        <fieldset class="survey-field reveal"><legend>4. Qual é a importância dos manguezais para a proteção costeira?</legend><div class="survey-options">
+                            <label><input type="radio" name="manguezal" value="muito" required> Muito importante</label>
+                            <label><input type="radio" name="manguezal" value="importante"> Importante</label>
+                            <label><input type="radio" name="manguezal" value="pouco"> Pouco importante</label>
+                            <label><input type="radio" name="manguezal" value="nao-sei"> Não sei</label>
+                        </div></fieldset>
+                        <fieldset class="survey-field reveal"><legend>5. Você conhece ações públicas de adaptação climática em Paranaguá?</legend><div class="survey-options">
+                            <label><input type="radio" name="planos" value="sim" required> Sim</label>
+                            <label><input type="radio" name="planos" value="nao"> Não</label>
+                            <label><input type="radio" name="planos" value="nao-sei"> Não sei</label>
+                        </div></fieldset>
+                        <div><button class="button dark" type="submit">Concluir demonstração</button><p id="survey-status" role="status" aria-live="polite"></p></div>
+                    </form>
+                    <aside class="card reveal">
+                        <p class="kicker">Pesquisa de campo</p>
+                        <h3>Experiências locais complementam os registros físicos</h3>
+                        <p>O diário relata entrevistas no Rocio e na Ilha dos Valadares, incluindo comerciantes e moradores afetados por alagamentos, danos materiais, problemas de escoamento e mobilidade.</p>
+                        <div class="data-note">As perguntas apresentam os eixos descritos no diário de bordo. Esta página não coleta nem armazena respostas dos visitantes.</div>
+                    </aside>
                 </div>
             </div>
-            <div class="mt-8 pt-8 border-t border-ocean-800 text-sm text-center">
-                <p>&copy; 2026 Pedro de Farias Xavier Toledo. Todos os direitos reservados.</p>
+        </section>
+
+        <section class="section sea" id="resultados">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">06 · Resultados da pesquisa de percepção</p>
+                    <h2>Os números mostram experiências e desafios</h2>
+                    <p>Resultados tabulados no diário de bordo, atribuídos a 50 participantes. Os percentuais descrevem a amostra pesquisada, não toda a população de Paranaguá.</p>
+                </div>
+                <div class="grid-4">
+                    <div class="metric reveal"><strong>86%</strong><span>notaram aumento dos alagamentos nos últimos dez anos.</span></div>
+                    <div class="metric reveal"><strong>68%</strong><span>relataram prejuízos materiais ou transtornos de mobilidade.</span></div>
+                    <div class="metric reveal"><strong>78%</strong><span>consideram os manguezais importantes para a proteção costeira.</span></div>
+                    <div class="metric reveal"><strong>62%</strong><span>não conheciam planos ou ações públicas de adaptação climática.</span></div>
+                </div>
+                <p class="small" style="margin:18px 0 0;color:#c4d9d2">O diário descreve 45 entrevistas presenciais e o envio de formulários online para completar a meta de 50 respostas; a síntese final apresenta os resultados para 50 participantes.</p>
+                <div class="grid-2 mt-36">
+                    <article class="card reveal">
+                        <p class="kicker">Interpretação</p>
+                        <h3>Combinar fontes fortalece a análise</h3>
+                        <p>Os registros históricos ajudam a identificar episódios de risco; as imagens mostram alterações espaciais; os relatos revelam como os impactos aparecem no cotidiano. Cada método tem limites e ganha força quando interpretado em conjunto.</p>
+                    </article>
+                    <article class="card reveal">
+                        <p class="kicker">Limite importante</p>
+                        <h3>Eventos extremos não são, por si só, uma tendência climática</h3>
+                        <p>Para responder se o nível médio do mar está subindo localmente, seriam necessárias séries maregráficas longas, contínuas e comparáveis. Este trabalho discute eventos selecionados e vulnerabilidade socioambiental.</p>
+                    </article>
+                </div>
             </div>
+        </section>
+
+        <section class="section sand" id="solucoes">
+            <div class="container">
+                <div class="section-head center reveal">
+                    <p class="kicker">07 · Caminhos de adaptação</p>
+                    <h2>Proteger ecossistemas é fortalecer a cidade</h2>
+                    <p>A pesquisa destaca a Adaptação Baseada em Ecossistemas e o fortalecimento da educação e da defesa civil local.</p>
+                </div>
+                <div class="grid-3">
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">⌁</div><h3>Conservar e restaurar</h3><p>Proteger manguezais, áreas úmidas e vegetação costeira que ajudam a amortecer impactos e sustentam a biodiversidade.</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">↗</div><h3>Planejar com o território</h3><p>Considerar áreas baixas, drenagem, ocupação urbana e o funcionamento dos canais no planejamento e na redução de riscos.</p></article>
+                    <article class="card reveal"><div class="card-icon" aria-hidden="true">◎</div><h3>Preparar e informar</h3><p>Ampliar educação ambiental, comunicação de risco e participação comunitária nas ações de adaptação climática.</p></article>
+                </div>
+                <div class="question-card mt-36 reveal"><p>Resiliência socioambiental depende de ciência, políticas públicas e conhecimento de quem vive no território.</p></div>
+            </div>
+        </section>
+
+        <section class="section" id="diario">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">08 · Diário de bordo</p>
+                    <h2>Como a pesquisa foi construída</h2>
+                    <p>Etapas e registros de trabalho realizados entre agosto e novembro de 2026.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="timeline">
+                        <article class="timeline-item reveal"><span class="timeline-dot"></span><div><h3>Definição da pergunta e revisão bibliográfica</h3><p>Brainstorming, leitura de Angulo e Souza, Lana e IPCC; definição do foco de pesquisa.</p><span class="timeline-meta">05 e 12 ago. · 7 horas</span></div></article>
+                        <article class="timeline-item reveal"><span class="timeline-dot"></span><div><h3>Mineração e cruzamento de dados</h3><p>Tábuas da DHN, precipitação INMET/SIMEPAR e boletins da Defesa Civil; seleção de eventos críticos.</p><span class="timeline-meta">02 e 09 set. · 11 horas</span></div></article>
+                        <article class="timeline-item reveal"><span class="timeline-dot"></span><div><h3>Imagens históricas e mapeamento</h3><p>Comparação de 2014 e 2024 em trechos estuarinos; observação de vegetação e mudanças no uso do solo.</p><span class="timeline-meta">15 e 20 set. · 15 horas</span></div></article>
+                        <article class="timeline-item reveal"><span class="timeline-dot"></span><div><h3>Preparação, piloto e campo</h3><p>Questionário, piloto com comerciantes e entrevistas na Ilha dos Valadares e no Rocio.</p><span class="timeline-meta">01–12 out. · 17 horas</span></div></article>
+                        <article class="timeline-item reveal"><span class="timeline-dot"></span><div><h3>Tabulação, banner e site</h3><p>Organização dos resultados, revisão textual e criação do site interativo para compartilhar a pesquisa.</p><span class="timeline-meta">20 out.–nov. · 32 horas</span></div></article>
+                    </div>
+                    <aside class="card reveal">
+                        <p class="kicker">Ficha técnica</p>
+                        <h3>A maré está subindo em Paranaguá?</h3>
+                        <p><strong>Pesquisador:</strong> Pedro de Farias Xavier Toledo<br>
+                        <strong>Orientadora:</strong> Profª Fabiana Cruz Pontes Rodrigues<br>
+                        <strong>Instituição:</strong> Colégio Estadual “Alberto Gomes Veiga”<br>
+                        <strong>Área:</strong> Desenvolvimento Tecnológico e Iniciação à Pesquisa<br>
+                        <strong>Local:</strong> Paranaguá, Paraná · 2026</p>
+                        <a href="https://docs.google.com/document/d/1tHPRELtvPoZvXSCUJiZ4qv_QsXugKjM6HhXX3y_G-1k/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Abrir diário de bordo completo <span aria-hidden="true">↗</span></a>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <section class="section sand" id="referencias">
+            <div class="container">
+                <div class="section-head reveal">
+                    <p class="kicker">09 · Fontes e referências</p>
+                    <h2>De onde vêm as informações</h2>
+                </div>
+                <div class="grid-2">
+                    <article class="card reveal">
+                        <h3>Artigo científico</h3>
+                        <p>ANGULO, R. J.; SOUZA, M. C. de. Revisão conceitual de indicadores costeiros de paleoníveis marinhos quaternários no Brasil. <em>Quaternary and Environmental Geosciences</em>, v. 5, n. 2, 2014.</p>
+                        <a href="https://doi.org/10.5380/abequa.v5i2.36533" target="_blank" rel="noopener noreferrer">DOI: 10.5380/abequa.v5i2.36533 <span aria-hidden="true">↗</span></a>
+                    </article>
+                    <article class="card reveal">
+                        <h3>Bases e materiais do projeto</h3>
+                        <ul>
+                            <li><a href="https://docs.google.com/spreadsheets/d/12cbUkKYTVyb5P2MfHKKdLxVYWMGOZaAgA6uySIRoDm4/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Planilha de marés, chuvas e ocorrências</a></li>
+                            <li><a href="https://docs.google.com/document/d/1tHPRELtvPoZvXSCUJiZ4qv_QsXugKjM6HhXX3y_G-1k/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Diário de bordo do projeto</a></li>
+                            <li>DHN/Marinha do Brasil, INMET/BDMEP, SIMEPAR e COMPDEC, conforme registros descritos no diário.</li>
+                            <li><a href="https://www.ipcc.ch/report/ar6/syr/" target="_blank" rel="noopener noreferrer">IPCC · Relatório de Síntese AR6 (2023)</a></li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div><h2>Pesquisa escolar · Paranaguá, PR</h2><p>Pedro de Farias Xavier Toledo · Orientadora: Profª Fabiana Cruz Pontes Rodrigues</p></div>
+            <div><p>Feira Regional de Ciências do Litoral do Paraná · 2026</p><p><a href="https://fecci.net.br/" target="_blank" rel="noopener noreferrer">Informações da feira <span aria-hidden="true">↗</span></a></p></div>
         </div>
     </footer>
 
-    <!-- Scripts JavaScript -->
+    <aside class="speaker-panel" aria-live="polite" aria-label="Controles da área do apresentador">
+        <div>
+            <h2 id="speaker-title">Roteiro de apresentação</h2>
+            <p id="speaker-note">Apresente a pergunta de pesquisa e explique por que a combinação de maré alta e chuva importa para bairros estuarinos.</p>
+            <p id="speaker-step">Etapa 1 de 8</p>
+        </div>
+        <div class="speaker-controls">
+            <button type="button" id="speaker-prev" aria-label="Etapa anterior">← Anterior</button>
+            <button type="button" id="speaker-next">Próxima →</button>
+            <button type="button" class="speaker-exit" id="speaker-exit">Sair</button>
+        </div>
+        <p class="presenter-notice">Sem login e sem serviço externo: os controles acompanham a apresentação neste aparelho/abas do mesmo navegador. Em celulares separados, cada visitante navega de forma independente; não há sincronização ao vivo entre dispositivos nesta versão.</p>
+    </aside>
+
     <script>
-        // 1. Mobile Menu Toggle
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-
-        btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
-        });
-
-        // Fechar menu ao clicar num link
-        const menuLinks = menu.querySelectorAll('a');
-        menuLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                menu.classList.add('hidden');
-            });
-        });
-
-        // 2. Sticky Navbar com background translúcido (já aplicado na classe, apenas lógica para mudar cor se necessário)
-        const navbar = document.getElementById('navbar');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('shadow-xl');
-            } else {
-                navbar.classList.remove('shadow-xl');
-            }
-        });
-
-        // Scroll-driven: barra de progresso com fallback para navegadores sem animation-timeline
-        const scrollProgress = document.getElementById('scroll-progress');
-        let scrollFramePending = false;
-
-        function updateScrollProgress() {
-            const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
-            scrollProgress.style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
-
-            const hero = document.querySelector('section.relative.bg-ocean-900');
-            if (hero && window.innerWidth > 768) {
-                const shift = Math.min(window.scrollY * 0.12, 120);
-                hero.style.backgroundPosition = `center ${shift}px`;
-            }
-
-            scrollFramePending = false;
-        }
-
-        window.addEventListener('scroll', () => {
-            if (!scrollFramePending) {
-                window.requestAnimationFrame(updateScrollProgress);
-                scrollFramePending = true;
-            }
-        }, { passive: true });
-        updateScrollProgress();
-
-        // 3. Linha do tempo controlada pela rolagem
-        const scrubSection = document.getElementById('linha-do-tempo');
-        const scrubEvents = [
-            { date: '15/02/2014', tide: 2.2, rain: 85.4, condition: 'Sizígia', title: 'Alagamento crônico', description: 'Transbordamento de canais de drenagem' },
-            { date: '10/08/2015', tide: 1.7, rain: 12.0, condition: 'Quadratura', title: 'Sem ocorrência', description: 'A combinação não provocou alagamento registrado' },
-            { date: '04/11/2016', tide: 1.9, rain: 45.0, condition: 'Sizígia', title: 'Alagamento leve', description: 'Lâmina d’água na Rua da Praia' },
-            { date: '23/01/2021', tide: 2.3, rain: 110.5, condition: 'Sizígia', title: 'Alagamento crônico', description: 'A água invadiu comércios' },
-            { date: '05/03/2022', tide: 2.4, rain: 95.0, condition: 'Sizígia', title: 'Alagamento severo', description: 'Danos materiais na Ilha dos Valadares' },
-            { date: '12/10/2023', tide: 2.3, rain: 130.2, condition: 'Sizígia', title: 'Transbordamento', description: 'A maré formou barreira e impediu o escoamento' },
-            { date: '28/01/2024', tide: 2.5, rain: 145.0, condition: 'Sizígia', title: 'Alagamento severo', description: 'Risco de retorno de esgoto no Rocio' },
-            { date: '14/06/2024', tide: 1.6, rain: 5.0, condition: 'Normal', title: 'Sem ocorrência', description: 'Escoamento normal das águas' },
-            { date: '02/09/2024', tide: 2.1, rain: 70.0, condition: 'Sizígia', title: 'Alagamento moderado', description: 'Alagamentos registrados no Jardim Iguaçu' }
+        'use strict';
+        const events = [
+            { date: '15/02/2014', year: 2014, tide: 2.2, rain: 85.4, phase: 'Sizígia', record: 'Alagamento crônico', note: 'Transbordamento de canais de drenagem' },
+            { date: '10/08/2015', year: 2015, tide: 1.7, rain: 12.0, phase: 'Quadratura', record: 'Sem ocorrência', note: '—' },
+            { date: '04/11/2016', year: 2016, tide: 1.9, rain: 45.0, phase: 'Sizígia', record: 'Alagamento leve', note: "Lâmina d’água na Rua da Praia" },
+            { date: '23/01/2021', year: 2021, tide: 2.3, rain: 110.5, phase: 'Sizígia', record: 'Alagamento crônico', note: 'Água invadiu comércios' },
+            { date: '05/03/2022', year: 2022, tide: 2.4, rain: 95.0, phase: 'Sizígia', record: 'Alagamento severo', note: 'Danos materiais na Ilha dos Valadares' },
+            { date: '12/10/2023', year: 2023, tide: 2.3, rain: 130.2, phase: 'Sizígia', record: 'Transbordamento', note: 'Maré formou barreira impedindo escoamento' },
+            { date: '28/01/2024', year: 2024, tide: 2.5, rain: 145.0, phase: 'Sizígia', record: 'Alagamento severo', note: 'Risco de retorno de esgoto no Rocio' },
+            { date: '14/06/2024', year: 2024, tide: 1.6, rain: 5.0, phase: 'Normal', record: 'Sem ocorrência', note: 'Escoamento normal das águas' },
+            { date: '02/09/2024', year: 2024, tide: 2.1, rain: 70.0, phase: 'Sizígia', record: 'Alagamento moderado', note: 'Alagamentos no Jardim Iguaçu' }
         ];
-        let scrubFramePending = false;
+        const storyCopy = [
+            ['Quando a água encontra barreiras', 'A combinação de maré e chuva pode dificultar o escoamento e afetar áreas baixas.'],
+            ['Um registro sem ocorrência', 'Na amostra, chuva e maré mais baixas coincidem com o registro de ausência de ocorrência.'],
+            ['A Rua da Praia', 'Foi anotada lâmina d’água em uma via urbana próxima ao estuário.'],
+            ['Chuva intensa e comércio', 'O registro descreve água invadindo comércios durante um episódio de chuva elevada.'],
+            ['Danos na Ilha dos Valadares', 'O boletim apontou danos materiais em área insular vulnerável.'],
+            ['A maré limita a drenagem', 'O registro descreve a maré como barreira ao escoamento após chuva intensa.'],
+            ['O maior valor desta amostra', 'Em 28 de janeiro de 2024 foram registrados 2,5 m de maré e 145 mm de precipitação em 24 horas.'],
+            ['Condições mais tranquilas', 'Com precipitação baixa e condição normal de maré, o registro informa escoamento normal.'],
+            ['Um desafio que continua', 'O Jardim Iguaçu aparece no registro de alagamento moderado de setembro de 2024.']
+        ];
+        const presentation = [
+            { id: 'pergunta', title: 'A pergunta', note: 'Apresente a pergunta de pesquisa e explique por que a combinação de maré alta e chuva importa para bairros estuarinos.' },
+            { id: 'metodo', title: 'Método', note: 'Explique a abordagem em três frentes: dados secundários, imagens históricas e questionários com moradores.' },
+            { id: 'evidencias', title: 'Eventos históricos', note: 'Mostre os registros selecionados. Reforce que são eventos pontuais e não uma série contínua para medir tendência do nível médio do mar.' },
+            { id: 'territorio', title: 'Território e imagens', note: 'Fale da comparação de imagens de 2014 e 2024 nas margens do Itiberê e Emboguaçu e reconheça a limitação de horário das imagens.' },
+            { id: 'escuta', title: 'Pesquisa de campo', note: 'Conte sobre o piloto, as entrevistas no Rocio e em Valadares e os eixos do questionário.' },
+            { id: 'resultados', title: 'Percepção dos moradores', note: 'Apresente os quatro percentuais com a base de 50 participantes e evite generalizar para toda a população.' },
+            { id: 'solucoes', title: 'Adaptação', note: 'Conclua com Adaptação Baseada em Ecossistemas, proteção dos manguezais, planejamento urbano e educação ambiental.' },
+            { id: 'referencias', title: 'Fontes e agradecimento', note: 'Agradeça à orientadora, aos moradores e às instituições. Indique as fontes e convide o público às perguntas.' }
+        ];
+        const $ = selector => document.querySelector(selector);
+        const formatDecimal = value => value.toFixed(1).replace('.', ',');
 
-        function updateScrubAnimation() {
-            if (!scrubSection) return;
-
-            const rect = scrubSection.getBoundingClientRect();
-            const scrollable = rect.height - window.innerHeight;
-            const progress = Math.min(1, Math.max(0, -rect.top / Math.max(scrollable, 1)));
-            const eventPosition = progress * (scrubEvents.length - 1);
-            const lowerIndex = Math.floor(eventPosition);
-            const upperIndex = Math.min(lowerIndex + 1, scrubEvents.length - 1);
-            const mix = eventPosition - lowerIndex;
-            const lower = scrubEvents[lowerIndex];
-            const upper = scrubEvents[upperIndex];
-
-            const tide = lower.tide + (upper.tide - lower.tide) * mix;
-            const rain = lower.rain + (upper.rain - lower.rain) * mix;
-            const tideHeight = 18 + ((tide - 1.6) / (2.5 - 1.6)) * 44;
-            const rainOpacity = rain / 145;
-            const activeIndex = mix > 0.58 ? upperIndex : lowerIndex;
-            const active = scrubEvents[activeIndex];
-
-            const sticky = scrubSection.querySelector('.scrub-sticky');
-            sticky.style.setProperty('--water-height', `${Math.max(18, Math.min(62, tideHeight))}%`);
-            sticky.style.setProperty('--rain-opacity', String(Math.max(0.08, rainOpacity)));
-            sticky.style.setProperty('--rain-y', `${-Math.round(progress * 90)}px`);
-            sticky.style.setProperty('--wave-x', `${Math.round(Math.sin(progress * Math.PI * 8) * 18)}px`);
-            sticky.style.setProperty('--track-progress', `${progress * 100}%`);
-
-            document.getElementById('scrub-date').textContent = active.date;
-            document.getElementById('scrub-tide').textContent = `${tide.toFixed(1).replace('.', ',')} m`;
-            document.getElementById('scrub-rain').textContent = `${rain.toFixed(1).replace('.', ',')} mm`;
-            document.getElementById('scrub-condition').textContent = active.condition;
-            document.getElementById('scrub-title').textContent = active.title;
-            document.getElementById('scrub-description').textContent = active.description;
-
-            scrubFramePending = false;
-        }
-
-        window.addEventListener('scroll', () => {
-            if (!scrubFramePending) {
-                window.requestAnimationFrame(updateScrubAnimation);
-                scrubFramePending = true;
-            }
-        }, { passive: true });
-        window.addEventListener('resize', updateScrubAnimation);
-        updateScrubAnimation();
-
-        // 3A. Cena hídrica ultrarrealista controlada pela mesma linha do tempo
-        const scrubCanvas = document.getElementById('scrub-canvas');
-        const scrubContext = scrubCanvas.getContext('2d');
-        let scrubCanvasProgress = 0;
-        let scrubCanvasRain = 0;
-        let scrubCanvasWidth = 0;
-        let scrubCanvasHeight = 0;
-
-        function resizeScrubCanvas() {
-            if (!scrubCanvas) return;
-            const rect = scrubCanvas.getBoundingClientRect();
-            const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-            scrubCanvasWidth = rect.width;
-            scrubCanvasHeight = rect.height;
-            scrubCanvas.width = Math.round(rect.width * ratio);
-            scrubCanvas.height = Math.round(rect.height * ratio);
-            scrubContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-        }
-
-        function drawScrubScene(time) {
-            if (!scrubCanvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-            const rect = scrubSection.getBoundingClientRect();
-            const sceneVisible = rect.bottom > 64 && rect.top < window.innerHeight;
-            if (sceneVisible) {
-                const w = scrubCanvasWidth;
-                const h = scrubCanvasHeight;
-                scrubContext.clearRect(0, 0, w, h);
-
-                const horizon = h * 0.56;
-                const waterTop = horizon + h * (0.44 - scrubCanvasProgress * 0.18);
-
-                scrubContext.save();
-                scrubContext.globalCompositeOperation = 'screen';
-                const skyReflection = scrubContext.createLinearGradient(0, horizon * 0.5, 0, waterTop);
-                skyReflection.addColorStop(0, 'rgba(186, 230, 253, 0)');
-                skyReflection.addColorStop(0.7, `rgba(186, 230, 253, ${0.05 + scrubCanvasProgress * 0.08})`);
-                skyReflection.addColorStop(1, 'rgba(224, 242, 254, 0.14)');
-                scrubContext.fillStyle = skyReflection;
-                scrubContext.fillRect(0, horizon * 0.25, w, waterTop - horizon * 0.25);
-                scrubContext.restore();
-
-                scrubContext.save();
-                for (let band = 0; band < 18; band++) {
-                    const y = waterTop + band * (h - waterTop) / 18;
-                    const amplitude = 2 + band * 0.34;
-                    const offset = Math.sin(time * 0.0012 + band * 0.52 + scrubCanvasProgress * 5) * amplitude;
-                    scrubContext.beginPath();
-                    for (let x = -20; x <= w + 20; x += 10) {
-                        const wave = Math.sin(x * 0.018 + time * 0.0013 + band * 0.7) * (1.2 + band * 0.08);
-                        const py = y + wave + offset * 0.12;
-                        if (x === -20) scrubContext.moveTo(x, py);
-                        else scrubContext.lineTo(x, py);
+        function renderEvents() {
+            const body = $('#event-rows');
+            const fragment = document.createDocumentFragment();
+            events.forEach(event => {
+                const row = document.createElement('tr');
+                [event.date, `${formatDecimal(event.tide)} m`, `${formatDecimal(event.rain)} mm`, event.phase, event.record, event.note].forEach((value, index) => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value;
+                    if (index === 0) cell.style.fontWeight = '750';
+                    if (index === 4) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge';
+                        badge.textContent = value;
+                        cell.replaceChildren(badge);
                     }
-                    scrubContext.strokeStyle = `rgba(224, 242, 254, ${0.08 + (17 - band) * 0.008})`;
-                    scrubContext.lineWidth = band % 4 === 0 ? 1.4 : 0.7;
-                    scrubContext.stroke();
-                }
-                scrubContext.restore();
-
-                const foamLevel = waterTop + 18 + Math.sin(time * 0.0017) * 4;
-                scrubContext.save();
-                scrubContext.beginPath();
-                scrubContext.moveTo(0, foamLevel);
-                for (let x = 0; x <= w; x += 12) {
-                    const y = foamLevel +
-                        Math.sin(x * 0.026 + time * 0.0022) * 5 +
-                        Math.sin(x * 0.071 - time * 0.0016) * 2;
-                    scrubContext.lineTo(x, y);
-                }
-                scrubContext.lineTo(w, waterTop + 70);
-                scrubContext.lineTo(0, waterTop + 70);
-                scrubContext.closePath();
-                const foamGradient = scrubContext.createLinearGradient(0, foamLevel, 0, waterTop + 70);
-                foamGradient.addColorStop(0, 'rgba(224, 242, 254, 0.46)');
-                foamGradient.addColorStop(0.5, 'rgba(125, 211, 252, 0.16)');
-                foamGradient.addColorStop(1, 'rgba(125, 211, 252, 0)');
-                scrubContext.fillStyle = foamGradient;
-                scrubContext.fill();
-                scrubContext.restore();
-
-                if (scrubCanvasRain > 0.08) {
-                    scrubContext.save();
-                    const count = Math.round(30 + scrubCanvasRain * 90);
-                    for (let i = 0; i < count; i++) {
-                        const seed = i * 73.13;
-                        const x = (seed * 19.7 + time * 0.11) % (w + 80) - 40;
-                        const y = (seed * 31.9 + time * (0.13 + scrubCanvasRain * 0.08)) % h;
-                        scrubContext.beginPath();
-                        scrubContext.moveTo(x, y);
-                        scrubContext.lineTo(x - 10 - scrubCanvasRain * 8, y + 22 + scrubCanvasRain * 16);
-                        scrubContext.strokeStyle = `rgba(224, 242, 254, ${0.12 + scrubCanvasRain * 0.22})`;
-                        scrubContext.lineWidth = 0.8;
-                        scrubContext.stroke();
-                    }
-                    scrubContext.restore();
-                }
-            }
-
-            window.requestAnimationFrame(drawScrubScene);
+                    row.appendChild(cell);
+                });
+                fragment.appendChild(row);
+            });
+            body.replaceChildren(fragment);
         }
 
-        const originalUpdateScrubAnimation = updateScrubAnimation;
-        updateScrubAnimation = function () {
-            originalUpdateScrubAnimation();
-            const rect = scrubSection.getBoundingClientRect();
-            const scrollable = rect.height - window.innerHeight;
-            scrubCanvasProgress = Math.min(1, Math.max(0, -rect.top / Math.max(scrollable, 1)));
-            const rainText = document.getElementById('scrub-rain').textContent;
-            const rainValue = parseFloat(rainText.replace(',', '.'));
-            scrubCanvasRain = Number.isFinite(rainValue) ? rainValue / 145 : 0;
-            const sticky = scrubSection.querySelector('.scrub-sticky');
-            sticky.style.setProperty('--atmosphere', `${0.35 + scrubCanvasProgress * 0.65}`);
-            sticky.style.setProperty('--light-sweep', `${Math.round((scrubCanvasProgress - 0.5) * 80)}px`);
-            sticky.style.setProperty('--water-ripple', `${Math.round(Math.sin(scrubCanvasProgress * 12) * 8)}px`);
-            sticky.style.setProperty('--water-ripple-scale', `${1 + Math.sin(scrubCanvasProgress * 9) * 0.025}`);
-        };
-        window.addEventListener('resize', resizeScrubCanvas);
-        resizeScrubCanvas();
-        window.requestAnimationFrame(drawScrubScene);
+        function renderChart() {
+            const svg = $('#tide-chart');
+            const ns = 'http://www.w3.org/2000/svg';
+            const make = (tag, attrs, text) => {
+                const element = document.createElementNS(ns, tag);
+                Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+                if (text) element.textContent = text;
+                return element;
+            };
+            const left = 54, right = 820, top = 24, bottom = 244;
+            const min = 1.4, max = 2.7;
+            [1.5, 1.8, 2.1, 2.4, 2.7].forEach(value => {
+                const y = bottom - ((value - min) / (max - min)) * (bottom - top);
+                svg.appendChild(make('line', { x1: left, y1: y, x2: right, y2: y, class: 'chart-grid' }));
+                svg.appendChild(make('text', { x: 8, y: y + 4, class: 'chart-label' }, `${formatDecimal(value)} m`));
+            });
+            const points = events.map((event, index) => {
+                const x = left + index * ((right - left) / (events.length - 1));
+                const y = bottom - ((event.tide - min) / (max - min)) * (bottom - top);
+                return { x, y, event };
+            });
+            svg.appendChild(make('polyline', { points: points.map(point => `${point.x},${point.y}`).join(' '), class: 'chart-line' }));
+            points.forEach(point => {
+                svg.appendChild(make('circle', { cx: point.x, cy: point.y, r: 7, class: 'chart-point' }));
+                svg.appendChild(make('text', { x: point.x, y: point.y - 13, class: 'chart-value', 'text-anchor': 'middle' }, formatDecimal(point.event.tide)));
+                svg.appendChild(make('text', { x: point.x, y: 272, class: 'chart-label', 'text-anchor': 'middle' }, point.event.year));
+            });
+            svg.appendChild(make('text', { x: left, y: 296, class: 'chart-label' }, 'Datas dos eventos selecionados · ano'));
+        }
 
-        // 4. Scroll realista em todo o site
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const scrollSections = [...document.querySelectorAll('main section, body > section')];
-        const scrollLayers = [...document.querySelectorAll(
-            'section > .max-w-7xl, section > .max-w-5xl, section > .relative.z-10'
-        )];
-        const scrollCards = [...document.querySelectorAll(
-            '#metodologia .bg-slate-50, #dados .bg-white, #resultados .glass, #diario .bg-white'
-        )];
-        const scrollImages = [...document.querySelectorAll('#sobre img')];
-        const scrollDividers = [...document.querySelectorAll('.wave-divider svg')];
+        function updateStory() {
+            const section = $('#story-scroll');
+            if (!section) return;
+            const rect = section.getBoundingClientRect();
+            const scrollRange = Math.max(section.offsetHeight - window.innerHeight, 1);
+            const progress = Math.max(0, Math.min(1, -rect.top / scrollRange));
+            const position = progress * (events.length - 1);
+            const lowerIndex = Math.floor(position);
+            const upperIndex = Math.min(lowerIndex + 1, events.length - 1);
+            const blend = position - lowerIndex;
+            const event = events[blend > .54 ? upperIndex : lowerIndex];
+            const copy = storyCopy[blend > .54 ? upperIndex : lowerIndex];
+            const tide = events[lowerIndex].tide + (events[upperIndex].tide - events[lowerIndex].tide) * blend;
+            const rain = events[lowerIndex].rain + (events[upperIndex].rain - events[lowerIndex].rain) * blend;
+            const tidePercent = 19 + ((tide - 1.6) / (2.5 - 1.6)) * 30;
+            const stage = $('.story-stage');
+            stage.style.setProperty('--tide-height', `${Math.max(17, Math.min(50, tidePercent))}%`);
+            stage.style.setProperty('--rain-level', `${Math.max(.06, Math.min(.65, rain / 225))}`);
+            stage.style.setProperty('--rain-shift', `${-Math.round(progress * 110)}px`);
+            stage.style.setProperty('--wave-shift', `${Math.round(Math.sin(progress * Math.PI * 12) * 22)}px`);
+            stage.style.setProperty('--contour-shift', `${Math.round(progress * 36)}px`);
+            stage.style.setProperty('--town-shift', `${Math.round(progress * -7)}px`);
+            stage.style.setProperty('--story-progress', `${progress * 100}%`);
+            $('#story-date').textContent = event.date;
+            $('#story-tide').textContent = `${formatDecimal(tide)} m`;
+            $('#story-rain').textContent = `${formatDecimal(rain)} mm`;
+            $('#story-condition').textContent = `${event.phase} · ${event.record}`;
+            $('#story-title').textContent = copy[0];
+            $('#story-description').textContent = copy[1];
+        }
 
-        scrollLayers.forEach(layer => layer.classList.add('scroll-depth-layer'));
-        scrollCards.forEach(card => card.classList.add('scroll-card-depth'));
-        scrollImages.forEach(image => image.classList.add('scroll-image-depth'));
-        scrollDividers.forEach(divider => divider.classList.add('scroll-divider-depth'));
+        let framePending = false;
+        function onScroll() {
+            if (framePending) return;
+            framePending = true;
+            window.requestAnimationFrame(() => {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+                $('#progress').style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
+                updateStory();
+                framePending = false;
+            });
+        }
 
-        // Transforma os principais blocos em cenas sticky ao longo de toda a página
-        document.querySelectorAll('body > section').forEach(section => {
-            if (section.id !== 'linha-do-tempo') section.classList.add('global-scroll-section');
-        });
-        document.querySelector('footer').classList.add('global-scroll-section');
+        const revealObserver = 'IntersectionObserver' in window
+            ? new IntersectionObserver(entries => entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            }), { threshold: .12 })
+            : null;
 
-        const globalSceneSections = [...document.querySelectorAll(
-            'body > section.global-scroll-section, footer.global-scroll-section'
-        )];
-        document.querySelectorAll(
-            '.global-scroll-section .glass, .global-scroll-section .bg-white, ' +
-            '.global-scroll-section .rounded-3xl, .global-scroll-section .rounded-2xl'
-        ).forEach(card => card.classList.add('scene-card'));
+        function initializeReveals() {
+            document.querySelectorAll('.reveal').forEach(element => {
+                if (revealObserver) revealObserver.observe(element);
+                else element.classList.add('is-visible');
+            });
+        }
 
-        let scrollSceneFrame = false;
+        function setMode(mode) {
+            const presenter = mode === 'apresentador';
+            document.body.classList.toggle('presenter-mode', presenter);
+            document.body.classList.toggle('visitor-mode', !presenter);
+            if (presenter) {
+                activeSlide = Math.max(0, activeSlide);
+                updateSpeakerPanel();
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
 
-        function updateScrollScenes() {
-            if (reducedMotion) return;
+        let activeSlide = 0;
+        function updateSpeakerPanel() {
+            const slide = presentation[activeSlide];
+            $('#speaker-title').textContent = slide.title;
+            $('#speaker-note').textContent = slide.note;
+            $('#speaker-step').textContent = `Etapa ${activeSlide + 1} de ${presentation.length}`;
+        }
+        function goToSlide(index, broadcast = true) {
+            activeSlide = Math.max(0, Math.min(presentation.length - 1, index));
+            updateSpeakerPanel();
+            const slide = presentation[activeSlide];
+            document.getElementById(slide.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (broadcast) {
+                try {
+                    if ('BroadcastChannel' in window) {
+                        const channel = new BroadcastChannel('paranagua-apresentacao');
+                        channel.postMessage({ slide: activeSlide });
+                        channel.close();
+                    }
+                    localStorage.setItem('paranagua-apresentacao-etapa', String(activeSlide));
+                } catch {
+                    // A navegação local continua disponível se o navegador bloquear armazenamento.
+                }
+            }
+        }
 
-            const viewportHeight = window.innerHeight;
-            globalSceneSections.forEach(section => {
-                const rect = section.getBoundingClientRect();
-                if (rect.bottom < 0 || rect.top > viewportHeight) return;
+        function start() {
+            renderEvents();
+            renderChart();
+            initializeReveals();
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
 
-                const sceneDistance = (rect.top + rect.height * 0.5 - viewportHeight * 0.5) / viewportHeight;
-                const sceneVisibility = Math.max(0, 1 - Math.abs(sceneDistance) * 1.15);
-                const easedVisibility = sceneVisibility * sceneVisibility * (3 - 2 * sceneVisibility);
-                const sceneY = Math.max(-42, Math.min(42, sceneDistance * -52));
-                const sceneX = Math.sin(Math.min(1, Math.max(0, sceneVisibility)) * Math.PI) * -8;
-                const sceneScale = 0.94 + easedVisibility * 0.06;
-
-                section.style.setProperty('--scene-opacity', `${0.18 + easedVisibility * 0.82}`);
-                section.style.setProperty('--scene-blur', `${Math.max(0, (1 - easedVisibility) * 3)}px`);
-                section.style.setProperty('--scene-y', `${sceneY}px`);
-                section.style.setProperty('--scene-x', `${sceneX}px`);
-                section.style.setProperty('--scene-scale', sceneScale.toFixed(4));
-
-                section.querySelectorAll('.scene-card').forEach((card, index) => {
-                    const cardRect = card.getBoundingClientRect();
-                    if (cardRect.bottom < 0 || cardRect.top > viewportHeight) return;
-                    const cardDistance = (cardRect.top + cardRect.height * 0.5 - viewportHeight * 0.5) / viewportHeight;
-                    card.style.setProperty('--card-scroll-y', `${Math.max(-18, Math.min(18, cardDistance * -26))}px`);
-                    card.style.setProperty('--card-scroll-x', `${Math.max(-4, Math.min(4, cardDistance * 8))}px`);
-                    card.style.setProperty('--card-tilt-x', `${Math.max(-3.5, Math.min(3.5, cardDistance * 5))}deg`);
-                    card.style.opacity = `${0.45 + easedVisibility * 0.55}`;
-                    card.style.transitionDelay = `${index * 18}ms`;
+            document.querySelectorAll('[data-mode]').forEach(control => {
+                control.addEventListener('click', event => {
+                    const mode = event.currentTarget.getAttribute('data-mode');
+                    setMode(mode);
+                    if (mode === 'apresentador') goToSlide(0);
                 });
             });
+            $('#speaker-next').addEventListener('click', () => goToSlide(activeSlide + 1));
+            $('#speaker-prev').addEventListener('click', () => goToSlide(activeSlide - 1));
+            $('#speaker-exit').addEventListener('click', () => setMode('visitante'));
+            $('#visitor-questionnaire').addEventListener('submit', event => {
+                event.preventDefault();
+                $('#survey-status').textContent = 'Obrigado por explorar o roteiro. Esta demonstração não envia nem armazena respostas.';
+            });
 
-            scrollSections.forEach(section => {
-                const rect = section.getBoundingClientRect();
-                if (rect.bottom < -100 || rect.top > viewportHeight + 100) return;
+            const satelliteButton = $('#load-satellite');
+            satelliteButton.addEventListener('click', () => {
+                if ($('#satellite-frame')) return;
+                if (!navigator.onLine) {
+                    satelliteButton.textContent = 'Mapa de satélite indisponível sem internet';
+                    return;
+                }
+                const frame = document.createElement('iframe');
+                frame.id = 'satellite-frame';
+                frame.title = 'Mapa de satélite de Paranaguá, Paraná';
+                frame.loading = 'lazy';
+                frame.referrerPolicy = 'no-referrer';
+                frame.allow = 'fullscreen';
+                frame.src = 'https://maps.google.com/maps?q=Paranagu%C3%A1%2C%20PR&t=k&z=12&output=embed';
+                $('#map-card').appendChild(frame);
+                satelliteButton.textContent = 'Mapa solicitado — abrir em nova aba se não carregar';
+                satelliteButton.disabled = true;
+                window.setTimeout(() => {
+                    satelliteButton.disabled = false;
+                    satelliteButton.textContent = 'Recarregar mapa de satélite';
+                }, 7000);
+            });
 
-                const progress = (viewportHeight / 2 - (rect.top + rect.height / 2)) / viewportHeight;
-                const layer = section.querySelector(':scope > .scroll-depth-layer');
-                if (layer) {
-                    const y = Math.max(-28, Math.min(28, progress * 38));
-                    const scale = 1 - Math.min(0.018, Math.abs(progress) * 0.012);
-                    layer.style.setProperty('--depth-y', `${y}px`);
-                    layer.style.setProperty('--depth-scale', scale.toFixed(4));
+            if ('BroadcastChannel' in window) {
+                const channel = new BroadcastChannel('paranagua-apresentacao');
+                channel.addEventListener('message', event => {
+                    const index = Number(event.data && event.data.slide);
+                    if (Number.isInteger(index) && index >= 0 && index < presentation.length && !document.body.classList.contains('presenter-mode')) {
+                        activeSlide = index;
+                        document.getElementById(presentation[index].id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+            window.addEventListener('storage', event => {
+                if (event.key !== 'paranagua-apresentacao-etapa' || document.body.classList.contains('presenter-mode')) return;
+                const index = Number(event.newValue);
+                if (Number.isInteger(index) && index >= 0 && index < presentation.length) {
+                    activeSlide = index;
+                    document.getElementById(presentation[index].id).scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             });
 
-            scrollCards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                if (rect.bottom < 0 || rect.top > viewportHeight) return;
-                const progress = (rect.top + rect.height / 2 - viewportHeight / 2) / viewportHeight;
-                card.style.setProperty('--card-scroll-y', `${Math.max(-16, Math.min(16, progress * -18))}px`);
-                card.style.setProperty('--card-scroll-x', `${Math.max(-2.5, Math.min(2.5, progress * 3))}deg`);
-            });
-
-            scrollImages.forEach(image => {
-                const rect = image.getBoundingClientRect();
-                const progress = (rect.top + rect.height / 2 - viewportHeight / 2) / viewportHeight;
-                image.style.setProperty('--image-y', `${Math.max(-18, Math.min(18, progress * -24))}px`);
-                image.style.setProperty('--image-scale', '1.08');
-            });
-
-            scrollDividers.forEach(divider => {
-                const rect = divider.getBoundingClientRect();
-                const progress = (rect.top - viewportHeight / 2) / viewportHeight;
-                divider.style.setProperty('--divider-x', `${progress * -20}px`);
-                divider.style.setProperty('--divider-scale', '1.015');
-            });
-
-            scrollSceneFrame = false;
+            const initialMode = new URLSearchParams(window.location.search).get('modo');
+            if (initialMode === 'apresentador') setMode('apresentador');
         }
 
-        window.addEventListener('scroll', () => {
-            if (!scrollSceneFrame) {
-                window.requestAnimationFrame(updateScrollScenes);
-                scrollSceneFrame = true;
-            }
-        }, { passive: true });
-        window.addEventListener('resize', updateScrollScenes);
-        updateScrollScenes();
-
-        // 5. Scroll Animation (Fade In)
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.15
-        };
-
-        const observer = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    
-                    // Dispara a animação dos contadores numéricos se for a seção de resultados
-                    if (entry.target.querySelector('.counter')) {
-                        startCounters(entry.target);
-                    }
-                    
-                    observer.unobserve(entry.target); // Anima apenas 1 vez
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.fade-in').forEach(element => {
-            observer.observe(element);
-        });
-
-        // 4. Animação de Contagem dos Números
-        function startCounters(parentElement) {
-            const counters = parentElement.querySelectorAll('.counter');
-            const speed = 200; // Quanto menor, mais rápido
-
-            counters.forEach(counter => {
-                const updateCount = () => {
-                    const target = +counter.getAttribute('data-target');
-                    const count = +counter.innerText;
-                    
-                    // Incremento dinâmico baseado no valor alvo
-                    const inc = target / speed;
-
-                    if (count < target) {
-                        counter.innerText = Math.ceil(count + inc);
-                        setTimeout(updateCount, 15);
-                    } else {
-                        counter.innerText = target;
-                    }
-                };
-                
-                // Previne contagem dupla
-                if(counter.innerText === "0") {
-                    updateCount();
-                }
-            });
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start, { once: true });
+        } else {
+            start();
         }
     </script>
 </body>
